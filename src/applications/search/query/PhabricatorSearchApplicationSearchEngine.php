@@ -269,6 +269,7 @@ final class PhabricatorSearchApplicationSearchEngine
         $view = id(new PhabricatorSearchResultView())
           ->setHandle($handle)
           ->setTokens($fulltext_tokens)
+          ->setQuery($query->getParameter('query'))
           ->render();
         $list->addItem($view);
       }

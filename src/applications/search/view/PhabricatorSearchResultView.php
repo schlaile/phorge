@@ -4,6 +4,7 @@ final class PhabricatorSearchResultView extends AphrontView {
 
   private $handle;
   private $tokens;
+  private $query;
 
   public function setHandle(PhabricatorObjectHandle $handle) {
     $this->handle = $handle;
@@ -17,6 +18,15 @@ final class PhabricatorSearchResultView extends AphrontView {
   public function setTokens(array $tokens) {
     assert_instances_of($tokens, PhabricatorFulltextToken::class);
     $this->tokens = $tokens;
+    return $this;
+  }
+
+  /**
+   * @param string|null $query The fulltext query, as the user entered it.
+   * @return $this
+   */
+  public function setQuery($query) {
+    $this->query = $query;
     return $this;
   }
 
@@ -41,7 +51,7 @@ final class PhabricatorSearchResultView extends AphrontView {
     $item = id(new PHUIObjectItemView())
       ->setHeader($title)
       ->setTitleText($raw_title)
-      ->setHref($handle->getURI())
+      ->setHref($this->getResultURI($handle))
       ->setImageURI($handle->getImageURI())
       ->addAttribute($type_name);
 
@@ -53,6 +63,33 @@ final class PhabricatorSearchResultView extends AphrontView {
     return $item;
   }
 
+
+  /**
+   * Let the PHID type link to the part of the object that matched, if it
+   * can.
+   *
+   * @param PhabricatorObjectHandle $handle
+   * @return string
+   */
+  private function getResultURI(PhabricatorObjectHandle $handle) {
+    $uri = $handle->getURI();
+    if (!phutil_nonempty_string($this->query)) {
+      return $uri;
+    }
+
+    $types = PhabricatorPHIDType::getTypes(array($handle->getType()));
+    $type = idx($types, $handle->getType());
+    if (!$type) {
+      return $uri;
+    }
+
+    $result_uri = $type->getFulltextResultURI($handle, $this->query);
+    if ($result_uri === null) {
+      return $uri;
+    }
+
+    return (string)$result_uri;
+  }
 
   /**
    * Find the words which are part of the query string, and bold them in a

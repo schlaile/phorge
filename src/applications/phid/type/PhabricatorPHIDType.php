@@ -126,6 +126,26 @@ abstract class PhabricatorPHIDType extends Phobject {
     array $objects);
 
   /**
+   * Get the URI a fulltext search result for an object of this type links
+   * to.
+   *
+   * By default, results link to the handle URI. Types with long objects,
+   * where a match may be far down the page, can return a URI that passes the
+   * query on to a page which leads to the matching part instead.
+   *
+   * @param PhabricatorObjectHandle $handle Handle of the result.
+   * @param string                  $query  The fulltext query, as the user
+   *   entered it.
+   * @return string|null URI, or null to use the handle URI.
+   */
+  public function getFulltextResultURI(
+    PhabricatorObjectHandle $handle,
+    $query) {
+
+    return null;
+  }
+
+  /**
    * Check whether a named object is of this PHID type
    * @param string $name Object name
    * @return bool True if the named object is of this PHID type
