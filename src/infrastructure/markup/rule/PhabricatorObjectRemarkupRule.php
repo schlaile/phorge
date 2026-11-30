@@ -27,6 +27,17 @@ abstract class PhabricatorObjectRemarkupRule extends PhutilRemarkupRule {
     return '[1-9]\d*';
   }
 
+  /**
+   * Pattern for IDs in plain references like "F3", as opposed to embeds like
+   * "{F3}". Rules can narrow it when short names collide with ordinary words,
+   * such as function keys; the embed syntax still reaches every object.
+   *
+   * @return string Regex which defines a valid object ID in a plain reference
+   */
+  protected function getObjectReferenceIDPattern() {
+    return $this->getObjectIDPattern();
+  }
+
   protected function shouldMarkupObject(array $params) {
     return true;
   }
@@ -257,7 +268,7 @@ abstract class PhabricatorObjectRemarkupRule extends PhutilRemarkupRule {
       $prefix = $this->getObjectNamePrefix();
       $prefix = preg_quote($prefix);
 
-      $id = $this->getObjectIDPattern();
+      $id = $this->getObjectReferenceIDPattern();
 
       // If the prefix starts with a word character (like "D"), we want to
       // require a word boundary so that we don't match "XD1" as "D1". If the

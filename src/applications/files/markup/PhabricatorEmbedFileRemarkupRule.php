@@ -12,6 +12,14 @@ final class PhabricatorEmbedFileRemarkupRule
   }
 
   /**
+   * "F1" to "F24" are function keys far more often than files, so plain
+   * references to them stay text. "{F3}" still embeds the file.
+   */
+  protected function getObjectReferenceIDPattern() {
+    return '(?:2[5-9]|[3-9]\d|[1-9]\d{2,})';
+  }
+
+  /**
    * @array<PhabricatorFile>
    */
   protected function loadObjects(array $ids) {
