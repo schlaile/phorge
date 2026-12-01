@@ -579,6 +579,45 @@ JX.install('Workflow', {
 
     JX.Stratcom.listen('keydown', null, close_dialog_when_user_presses_escape);
 
+    // A click beside a dialog closes it, like escape, but only a dialog
+    // that only shows something: one with fields to fill in stays, so
+    // nothing typed is lost by a stray click.
+    function close_display_dialog_on_click_outside(e) {
+      var active = JX.Workflow._getActiveWorkflow();
+      if (!active || !active._root) {
+        return;
+      }
+      var target = e.getTarget();
+      var dialogs = JX.DOM.scry(active._root, 'form', 'jx-dialog');
+      if (!dialogs.length || dialogs[0].contains(target)) {
+        return;
+      }
+      if (!document.body.contains(target)) {
+        return;
+      }
+      var fields = JX.DOM.scry(dialogs[0], 'textarea')
+        .concat(JX.DOM.scry(dialogs[0], 'select'));
+      var inputs = JX.DOM.scry(dialogs[0], 'input');
+      for (var ii = 0; ii < inputs.length; ii++) {
+        if (inputs[ii].type != 'hidden') {
+          fields.push(inputs[ii]);
+        }
+      }
+      if (fields.length) {
+        return;
+      }
+      var buttons = JX.DOM.scry(active._root, 'a', 'jx-workflow-button');
+      for (var jj = 0; jj < buttons.length; jj++) {
+        if (buttons[jj].name == '__cancel__') {
+          JX.Workflow._pop();
+          e.prevent();
+          return;
+        }
+      }
+    }
+
+    JX.Stratcom.listen('click', null, close_display_dialog_on_click_outside);
+
     JX.Stratcom.listen('mousemove', null, JX.Workflow._onmousemove);
     JX.Stratcom.listen('mouseup', null, JX.Workflow._onmouseup);
 
