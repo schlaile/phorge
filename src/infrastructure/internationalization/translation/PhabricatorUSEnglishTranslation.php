@@ -9,6 +9,9 @@ final class PhabricatorUSEnglishTranslation
 
   protected function getTranslations() {
     return array(
+      // A separate key so translations can tell the state of an inline
+      // comment ("done") from the "Done" button closing a dialog.
+      'Done (inline comment)' => 'Done',
       'These %d configuration value(s) are related:' => array(
         'This configuration value is related:',
         'These configuration values are related:',

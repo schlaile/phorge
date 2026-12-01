@@ -314,12 +314,12 @@ final class PHUIDiffInlineCommentDetailView
           ),
           array(
             $done_input,
-            pht('Done'),
+            pht('Done (inline comment)'),
           ));
       } else {
         if ($is_done) {
           $icon = id(new PHUIIconView())->setIcon('fa-check sky msr');
-          $label = pht('Done');
+          $label = pht('Done (inline comment)');
           $class = 'button-done';
         } else {
           $icon = null;
