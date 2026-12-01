@@ -52,7 +52,8 @@ final class PeopleHovercardEngineExtension
     $user_card = id(new PhabricatorUserCardView())
       ->setProfile($user)
       ->setViewer($viewer)
-      ->setIsExiled($is_exiled);
+      ->setIsExiled($is_exiled)
+      ->setImageURI($hovercard->getImageURI());
 
     $hovercard->appendChild($user_card);
   }

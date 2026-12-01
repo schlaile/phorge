@@ -14,6 +14,7 @@ JX.install('Hovercard', {
     hovercardKey: null,
     objectPHID: null,
     contextPHID: null,
+    mood: null,
     isLoading: false,
     isLoaded: false,
     content: null

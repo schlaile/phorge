@@ -141,6 +141,18 @@ final class PhabricatorSearchHovercardController
         }
       }
 
+      // A user's picture for a mood, where the card asks for one.
+      $mood = idx($card, 'mood');
+      if (is_string($mood) && PhabricatorUserMood::isValidMood($mood) &&
+          ($object instanceof PhabricatorUser)) {
+        $hovercard->setImageURI(idx(
+          PhabricatorUserMoodImage::loadImageURIs(
+            $viewer,
+            array($object_phid),
+            $mood),
+          $object_phid));
+      }
+
       if ($object) {
         $hovercard->setObject($object);
 

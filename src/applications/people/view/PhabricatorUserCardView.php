@@ -43,6 +43,17 @@ final class PhabricatorUserCardView extends AphrontTagView {
     );
   }
 
+  private $imageURI;
+
+  /**
+   * Show this picture instead of the profile picture (for example, the
+   * picture for a mood, see PhabricatorUserMood).
+   */
+  public function setImageURI($image_uri) {
+    $this->imageURI = $image_uri;
+    return $this;
+  }
+
   public function setIsExiled($is_exiled) {
     $this->isExiled = $is_exiled;
     return $this;
@@ -56,7 +67,9 @@ final class PhabricatorUserCardView extends AphrontTagView {
 
     $user = $this->profile;
     $profile = $user->loadUserProfile();
-    $picture = $user->getProfileImageURI();
+    $picture = $this->imageURI
+      ? $this->imageURI
+      : $user->getProfileImageURI();
     $viewer = $this->viewer;
 
     require_celerity_resource('project-card-view-css');

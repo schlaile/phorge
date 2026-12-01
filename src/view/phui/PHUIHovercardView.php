@@ -19,10 +19,24 @@ final class PHUIHovercardView extends AphrontTagView {
   private $actions = array();
   private $badges = array();
   private $isExiled;
+  private $imageURI;
 
   public function setObjectHandle(PhabricatorObjectHandle $handle) {
     $this->handle = $handle;
     return $this;
+  }
+
+  /**
+   * Show this picture instead of the handle's (for example, a user's
+   * picture for a mood, see PhabricatorUserMood).
+   */
+  public function setImageURI($image_uri) {
+    $this->imageURI = $image_uri;
+    return $this;
+  }
+
+  public function getImageURI() {
+    return $this->imageURI;
   }
 
   public function setObject($object) {
@@ -155,7 +169,8 @@ final class PHUIHovercardView extends AphrontTagView {
         $badges);
     }
 
-    if ($handle->getImageURI()) {
+    $image_uri = $this->imageURI ? $this->imageURI : $handle->getImageURI();
+    if ($image_uri) {
       // Probably a user, we don't need to assume something else
       // "Prepend" the image by appending $body
       $body = phutil_tag(
@@ -167,7 +182,7 @@ final class PHUIHovercardView extends AphrontTagView {
           'div',
           array(
             'class' => 'profile-header-picture-frame',
-            'style' => 'background-image: url('.$handle->getImageURI().');',
+            'style' => 'background-image: url('.$image_uri.');',
           ),
           ''))
       ->appendHTML(

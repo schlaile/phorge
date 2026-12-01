@@ -37,7 +37,8 @@ JX.install('HovercardList', {
         var card = new JX.Hovercard()
           .setHovercardKey(hovercard_key)
           .setObjectPHID(spec.objectPHID)
-          .setContextPHID(spec.contextPHID || null);
+          .setContextPHID(spec.contextPHID || null)
+          .setMood(spec.mood || null);
 
         this._cards[hovercard_key] = card;
       }
@@ -84,7 +85,8 @@ JX.install('HovercardList', {
     _newHovercardKey: function(spec) {
       var parts = [
         spec.objectPHID,
-        spec.contextPHID
+        spec.contextPHID,
+        spec.mood
       ];
 
       return parts.join('/');
@@ -93,7 +95,8 @@ JX.install('HovercardList', {
     _newCardRequest: function(card) {
       return {
         objectPHID: card.getObjectPHID(),
-        contextPHID: card.getContextPHID()
+        contextPHID: card.getContextPHID(),
+        mood: card.getMood()
       };
     },
 
