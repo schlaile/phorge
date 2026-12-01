@@ -119,6 +119,14 @@ final class PhabricatorPeopleProfileManageController
 
     $curtain->addAction(
       id(new PhabricatorActionView())
+        ->setIcon('fa-smile-o')
+        ->setName(pht('Edit Mood Pictures'))
+        ->setHref($this->getApplicationURI('moods/'.$id.'/'))
+        ->setDisabled(!$can_edit)
+        ->setWorkflow(!$can_edit));
+
+    $curtain->addAction(
+      id(new PhabricatorActionView())
         ->setIcon('fa-wrench')
         ->setName(pht('Edit Settings'))
         ->setDisabled(!$can_edit)
