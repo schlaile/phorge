@@ -42,6 +42,14 @@ final class PhabricatorFileFilePHIDType extends PhabricatorPHIDType {
 
       $icon = FileTypeIcon::getFileIcon($name);
       $handle->setIcon($icon);
+
+      // Images show a small thumbnail wherever handles show pictures, so
+      // lists of files can be told apart at a glance.
+      if ($file->isViewableImage() && $file->isTransformableImage()) {
+        $xform = PhabricatorFileTransform::getTransformByKey(
+          PhabricatorFileThumbnailTransform::TRANSFORM_THUMBGRID);
+        $handle->setImageURI($file->getURIForTransform($xform));
+      }
     }
   }
 

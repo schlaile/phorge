@@ -24,7 +24,8 @@
 .phui-curtain-object-ref-view-image-cell > a {
   height: 24px;
   width: 24px;
-  background-size: 100%;
+  background-size: cover;
+  background-position: center;
   border-radius: 3px;
   display: block;
   position: absolute;

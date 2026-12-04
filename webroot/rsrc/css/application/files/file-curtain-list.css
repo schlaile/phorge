@@ -1,0 +1,50 @@
+/**
+ * @provides file-curtain-list-css
+ */
+
+.file-curtain-list-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.file-curtain-list-tile {
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  text-decoration: none;
+}
+
+.file-curtain-list-tile:hover {
+  text-decoration: none;
+}
+
+.file-curtain-list-tile-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  background: {$lightgreybackground};
+  border: 1px solid {$lightgreyborder};
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.file-curtain-list-tile:hover .file-curtain-list-tile-image {
+  border-color: {$blueborder};
+}
+
+.file-curtain-list-tile-image img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.file-curtain-list-tile-name {
+  margin-top: 4px;
+  color: {$darkgreytext};
+  font-size: {$smallerfontsize};
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
