@@ -76,4 +76,15 @@ final class PhabricatorConfigApplication extends PhabricatorApplication {
     );
   }
 
+  protected function getCustomCapabilities() {
+    return array(
+      PhabricatorConfigVersionsCapability::CAPABILITY => array(
+        'default' => PhabricatorPolicies::POLICY_ADMIN,
+        'caption' => pht(
+          'Who may query the library versions over Conduit '.
+          '("config.versions").'),
+      ),
+    );
+  }
+
 }
