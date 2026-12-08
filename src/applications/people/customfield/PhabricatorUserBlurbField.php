@@ -105,6 +105,14 @@ final class PhabricatorUserBlurbField
     return true;
   }
 
+  public function shouldAppearInConduitDictionary() {
+    return true;
+  }
+
+  public function getConduitDictionaryValue() {
+    return $this->value;
+  }
+
   protected function newConduitEditParameterType() {
     return new ConduitStringParameterType();
   }
