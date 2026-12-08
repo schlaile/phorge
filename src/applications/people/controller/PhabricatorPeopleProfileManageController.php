@@ -157,6 +157,14 @@ final class PhabricatorPeopleProfileManageController
         ->setWorkflow(true)
         ->setHref($this->getApplicationURI('rename/'.$id.'/')));
 
+    $curtain->addAction(
+      id(new PhabricatorActionView())
+        ->setIcon('fa-id-card-o')
+        ->setName(pht('Change Real Name'))
+        ->setDisabled(!$is_admin)
+        ->setWorkflow(true)
+        ->setHref($this->getApplicationURI('realname/'.$id.'/')));
+
     if ($user->getIsDisabled()) {
       $disable_icon = 'fa-check-circle-o';
       $disable_name = pht('Enable Account');
