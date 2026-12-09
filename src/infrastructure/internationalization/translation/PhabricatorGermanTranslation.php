@@ -2,7 +2,7 @@
 
 /**
  * Generated from phorge-patches/translation/de/work/phorge-de-work.po
- * Generated at 2026-12-08 19:29:58 UTC
+ * Generated at 2026-12-09 09:30:05 UTC
  *
  * This file is machine-generated. Edit the PO source instead.
  */
@@ -216,7 +216,7 @@ Kopiere nach Abschluss der Konfiguration die **Client ID** und das **Client Secr
       '%s added %s JIRA issue(s): %s.' => '%s hat %s JIRA-Ticket(s) hinzugefügt: %s.',
       '%s added %s auditor(s) for %s: %s.' => '%s hat %s Prüfer zu %s hinzugefügt: %s.',
       '%s added %s auditor(s): %s.' => '%s hat %s Prüfer hinzugefügt: %s.',
-      '%s added %s automation blueprint(s): %s.' => '%s hat %s Automatisierungs-Blueprint(s) hinzugefügt: %s.',
+      '%s added %s automation blueprint(s): %s.' => '%s hat %s Automatisierungs-Blaupause(n) hinzugefügt: %s.',
       '%s added %s blocking reviewer(s) for %s: %s.' => '%s hat %s blockierende(n) Reviewer zu %s hinzugefügt: %s.',
       '%s added %s blocking reviewer(s): %s.' => '%s hat %s blockierende(n) Reviewer hinzugefügt: %s.',
       '%s added %s child revision(s) for %s: %s.' => '%s hat %s Unterversion(en) zu %s hinzugefügt: %s.',
@@ -535,7 +535,7 @@ Kopiere nach Abschluss der Konfiguration die **Client ID** und das **Client Secr
       '%s created this badge.' => '%s hat diese Trophäe erstellt.',
       '%s created this binding.' => '%s hat diese Bindung erstellt.',
       '%s created this blog.' => '%s hat diesen Blog erstellt.',
-      '%s created this blueprint.' => '%s hat diesen Blueprint erstellt.',
+      '%s created this blueprint.' => '%s hat diese Blaupause erstellt.',
       '%s created this build plan.' => '%s hat diesen Build-Plan erstellt.',
       '%s created this build step.' => '%s hat diesen Build-Schritt erstellt.',
       '%s created this bulk job.' => '%s hat diesen Massenauftrag erstellt.',
@@ -892,7 +892,7 @@ Kopiere nach Abschluss der Konfiguration die **Client ID** und das **Client Secr
       '%s removed %s attached file(s): %s.' => '%s hat %s angehängte Datei(en) entfernt: %s.',
       '%s removed %s auditor(s) for %s: %s.' => '%s hat %s Prüfer von %s entfernt: %s.',
       '%s removed %s auditor(s): %s.' => '%s hat %s Prüfer entfernt: %s.',
-      '%s removed %s automation blueprint(s): %s.' => '%s hat %s Automatisierungs-Blueprint(s) entfernt: %s.',
+      '%s removed %s automation blueprint(s): %s.' => '%s hat %s Automatisierungs-Blaupause(n) entfernt: %s.',
       '%s removed %s blocking reviewer(s) for %s: %s.' => '%s hat %s blockierende(n) Reviewer von %s entfernt: %s.',
       '%s removed %s blocking reviewer(s): %s.' => '%s hat %s blockierende(n) Reviewer entfernt: %s.',
       '%s removed %s child revision(s) for %s: %s.' => '%s hat %s Unterversion(en) von %s entfernt: %s.',
@@ -10466,7 +10466,7 @@ HINWEIS: Bevor Du die Warteschlange deaktivierst, stelle sicher, dass @{config:a
       'No audits match the query.' => 'Keine Audits entsprechen der Abfrage.',
       'No auth provider exists with name "%s". Valid providers are: %s.' => 'Kein Auth-Anbieter mit dem Namen "%s" vorhanden. Gültige Anbieter sind: %s.',
       'No authored tasks.' => 'Keine erstellten Aufgaben.',
-      'No authorized blueprints.' => 'Keine autorisierten Blueprints.',
+      'No authorized blueprints.' => 'Keine autorisierten Blaupausen.',
       'No badges found.' => 'Keine Trophäen gefunden.',
       'No behavior option is marked as the default option (for behavior "%s"). Exactly one option must be marked as the default option.' => 'Keine Verhaltensoptionen ist als Standardoption markiert (für Verhalten "%s"). Genau eine Option muss als Standardoption markiert sein.',
       'No behavior with key "%s" exists. Valid keys are: %s.' => 'Kein Verhalten mit dem Schlüssel "%s" vorhanden. Gültige Schlüssel sind: %s.',
