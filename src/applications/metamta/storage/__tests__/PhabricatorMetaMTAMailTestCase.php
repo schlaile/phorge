@@ -419,4 +419,104 @@ final class PhabricatorMetaMTAMailTestCase extends PhabricatorTestCase {
     $this->assertTrue(!phutil_nonempty_string($html_body));
   }
 
+  public function testInlineAttachments() {
+    $user = $this->generateNewTestUser();
+    $phid = $user->getPHID();
+
+    $image = PhabricatorFile::newFromFileData(
+      'not really a picture',
+      array(
+        'name' => 'picture.png',
+        'viewPolicy' => PhabricatorPolicies::getMostOpenPolicy(),
+      ));
+
+    $html = '<p><img src="cid:picture@example.com" /></p>';
+    $fallback = 'https://files.example.com/picture.png';
+
+    $new_mail = function () use ($phid, $image, $html, $fallback) {
+      $inline = id(new PhabricatorMailAttachment(
+        null,
+        'picture.png',
+        'image/png'))
+        ->setSourceFile($image)
+        ->setContentID('picture@example.com')
+        ->setFallbackURI($fallback);
+
+      $normal = new PhabricatorMailAttachment(
+        'diff',
+        'D1.patch',
+        'text/x-patch');
+
+      return id(new PhabricatorMetaMTAMail())
+        ->addTos(array($phid))
+        ->setBody('text')
+        ->setHTMLBody($html)
+        ->addAttachment($inline)
+        ->addAttachment($normal);
+    };
+
+    // A mailer which supports inline attachments sends the picture next to
+    // the HTML body and leaves the body as it is.
+    $mail = $new_mail();
+    $mailer = id(new PhabricatorMailTestAdapter())
+      ->setSupportsInlineAttachments(true);
+    $mail->sendWithMailers(array($mailer));
+
+    $this->assertEqual($html, $mailer->getHTMLBody());
+    $attachments = idx($mailer->getGuts(), 'attachments');
+    $attachments = ipull($attachments, null, 'filename');
+    $this->assertEqual(
+      array('picture.png', 'D1.patch'),
+      array_keys($attachments));
+    $this->assertEqual(
+      'picture@example.com',
+      $attachments['picture.png']['contentID']);
+    $this->assertEqual(
+      'not really a picture',
+      $attachments['picture.png']['data']);
+    $this->assertEqual(null, $attachments['D1.patch']['contentID']);
+
+    // The mail does not own the source file: it is neither attached to the
+    // mail nor destroyed with it.
+    $this->assertEqual(1, count($mail->getAttachmentFilePHIDs()));
+    $this->assertFalse(
+      in_array($image->getPHID(), $mail->getAttachmentFilePHIDs()));
+
+    id(new PhabricatorDestructionEngine())->destroyObject($mail);
+    $still_there = id(new PhabricatorFileQuery())
+      ->setViewer(PhabricatorUser::getOmnipotentUser())
+      ->withPHIDs(array($image->getPHID()))
+      ->executeOne();
+    $this->assertTrue((bool)$still_there, pht('Source File Kept'));
+
+    // A mailer without support for them gets the fallback URI in the body
+    // instead.
+    $mail = $new_mail();
+    $mailer = new PhabricatorMailTestAdapter();
+    $mail->sendWithMailers(array($mailer));
+
+    $this->assertEqual(
+      '<p><img src="'.$fallback.'" /></p>',
+      $mailer->getHTMLBody());
+    $this->assertEqual(
+      array('D1.patch'),
+      ipull(idx($mailer->getGuts(), 'attachments'), 'filename'));
+
+    // Without an HTML body, there is nothing to show the picture.
+    $user = $this->writeSetting(
+      $user,
+      PhabricatorEmailFormatSetting::SETTINGKEY,
+      PhabricatorEmailFormatSetting::VALUE_TEXT_EMAIL);
+
+    $mail = $new_mail();
+    $mailer = id(new PhabricatorMailTestAdapter())
+      ->setSupportsInlineAttachments(true);
+    $mail->sendWithMailers(array($mailer));
+
+    $this->assertEqual(null, $mailer->getHTMLBody());
+    $this->assertEqual(
+      array('D1.patch'),
+      ipull(idx($mailer->getGuts(), 'attachments'), 'filename'));
+  }
+
 }

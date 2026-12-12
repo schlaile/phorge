@@ -108,16 +108,7 @@ class PHPMailer {
       }
     }
 
-    $attachments = $message->getAttachments();
-    if ($attachments) {
-      foreach ($attachments as $attachment) {
-        $mailer->AddStringAttachment(
-          $attachment->getData(),
-          $attachment->getFilename(),
-          'base64',
-          $attachment->getMimeType());
-      }
-    }
+    $mailer->addMessageAttachments($message);
 
     $text_body = $message->getTextBody();
     if ($text_body !== null) {
@@ -134,6 +125,33 @@ class PHPMailer {
     }
 
     return $mailer;
+  }
+
+  public function addMessageAttachments(
+    PhabricatorMailExternalMessage $message) {
+
+    $attachments = $message->getAttachments();
+    if ($attachments) {
+      foreach ($attachments as $attachment) {
+        $content_id = $attachment->getContentID();
+        if ($content_id !== null) {
+          $this->AddStringEmbeddedImage(
+            $attachment->getData(),
+            $content_id,
+            $attachment->getFilename(),
+            'base64',
+            $attachment->getMimeType());
+        } else {
+          $this->AddStringAttachment(
+            $attachment->getData(),
+            $attachment->getFilename(),
+            'base64',
+            $attachment->getMimeType());
+        }
+      }
+    }
+
+    return $this;
   }
   // PHORGE CODE END
 
@@ -1170,6 +1188,7 @@ class PHPMailer {
     $uniq_id = md5(uniqid(time()));
     $this->boundary[1] = 'b1_' . $uniq_id;
     $this->boundary[2] = 'b2_' . $uniq_id;
+    $this->boundary[3] = 'b3_' . $uniq_id;
 
     $result .= $this->HeaderLine('Date', self::RFCDate());
     if($this->Sender == '') {
@@ -1263,9 +1282,18 @@ class PHPMailer {
         }
         break;
       case 'alt':
+      // PHORGE CODE BEGIN
+      case 'alt_inline':
+      // PHORGE CODE END
         $result .= $this->HeaderLine('Content-Type', 'multipart/alternative;');
         $result .= $this->TextLine("\tboundary=\"" . $this->boundary[1] . '"');
         break;
+      // PHORGE CODE BEGIN
+      case 'alt_inline_attachments':
+        $result .= $this->HeaderLine('Content-Type', 'multipart/mixed;');
+        $result .= $this->TextLine("\tboundary=\"" . $this->boundary[1] . '"');
+        break;
+      // PHORGE CODE END
     }
 
     if($this->Mailer != 'mail') {
@@ -1320,6 +1348,27 @@ class PHPMailer {
         $body .= $this->EndBoundary($this->boundary[2]);
         $body .= $this->AttachAll();
         break;
+      // PHORGE CODE BEGIN
+      case 'alt_inline':
+        // alternative(text, related(html, inline images))
+        $body .= $this->GetBoundary($this->boundary[1], '', 'text/plain', '') . $this->LE;
+        $body .= $this->EncodeString($this->AltBody, $this->Encoding);
+        $body .= $this->LE.$this->LE;
+        $body .= $this->GetRelatedHTMLPart($this->boundary[1], $this->boundary[2]);
+        $body .= $this->EndBoundary($this->boundary[1]);
+        break;
+      case 'alt_inline_attachments':
+        // mixed(alternative(text, related(html, inline images)), attachments)
+        $body .= sprintf("--%s%s", $this->boundary[1], $this->LE);
+        $body .= sprintf("Content-Type: %s;%s" . "\tboundary=\"%s\"%s", 'multipart/alternative', $this->LE, $this->boundary[2], $this->LE.$this->LE);
+        $body .= $this->GetBoundary($this->boundary[2], '', 'text/plain', '') . $this->LE;
+        $body .= $this->EncodeString($this->AltBody, $this->Encoding);
+        $body .= $this->LE.$this->LE;
+        $body .= $this->GetRelatedHTMLPart($this->boundary[2], $this->boundary[3]);
+        $body .= $this->EndBoundary($this->boundary[2]);
+        $body .= $this->AttachAll($this->boundary[1], 'attachment');
+        break;
+      // PHORGE CODE END
     }
 
     if ($this->IsError()) {
@@ -1398,6 +1447,17 @@ class PHPMailer {
       }
       if(strlen($this->AltBody) > 0 && count($this->attachment) > 0) {
         $this->message_type = 'alt_attachments';
+        // PHORGE CODE BEGIN
+        // Inline images belong to the HTML body: put them next to it in a
+        // "multipart/related" part, and keep other attachments outside.
+        if ($this->InlineImageExists()) {
+          if ($this->AttachmentExists()) {
+            $this->message_type = 'alt_inline_attachments';
+          } else {
+            $this->message_type = 'alt_inline';
+          }
+        }
+        // PHORGE CODE END
       }
     }
   }
@@ -1482,7 +1542,13 @@ class PHPMailer {
    * @access private
    * @return string
    */
-  private function AttachAll() {
+  private function AttachAll($boundary = null, $only_disposition = null) {
+    // PHORGE CODE BEGIN
+    if ($boundary === null) {
+      $boundary = $this->boundary[1];
+    }
+    // PHORGE CODE END
+
     // Return text of body
     $mime = array();
     $cidUniq = array();
@@ -1490,6 +1556,12 @@ class PHPMailer {
 
     // Add all attachments
     foreach ($this->attachment as $attachment) {
+      // PHORGE CODE BEGIN
+      if ($only_disposition !== null &&
+          $attachment[6] !== $only_disposition) {
+        continue;
+      }
+      // PHORGE CODE END
       // Check for string attachment
       $bString = $attachment[5];
       if ($bString) {
@@ -1498,7 +1570,13 @@ class PHPMailer {
         $path = $attachment[0];
       }
 
-      if (in_array($attachment[0], $incl)) { continue; }
+      // PHORGE CODE BEGIN
+      // Inline parts are told apart by their content ID (below): two
+      // images with the same data but different IDs both need a part.
+      if ($attachment[6] !== 'inline') {
+        if (in_array($attachment[0], $incl)) { continue; }
+      }
+      // PHORGE CODE END
       $filename    = $attachment[1];
       $name        = $attachment[2];
       $encoding    = $attachment[3];
@@ -1509,7 +1587,7 @@ class PHPMailer {
       if ( $disposition == 'inline' && isset($cidUniq[$cid]) ) { continue; }
       $cidUniq[$cid] = true;
 
-      $mime[] = sprintf("--%s%s", $this->boundary[1], $this->LE);
+      $mime[] = sprintf("--%s%s", $boundary, $this->LE);
       $mime[] = sprintf("Content-Type: %s; name=\"%s\"%s", $type, $this->EncodeHeader($this->SecureHeader($name)), $this->LE);
       $mime[] = sprintf("Content-Transfer-Encoding: %s%s", $encoding, $this->LE);
 
@@ -1535,10 +1613,64 @@ class PHPMailer {
       }
     }
 
-    $mime[] = sprintf("--%s--%s", $this->boundary[1], $this->LE);
+    $mime[] = sprintf("--%s--%s", $boundary, $this->LE);
 
     return join('', $mime);
   }
+
+  // PHORGE CODE BEGIN
+  /**
+   * The HTML body and the inline images as a "multipart/related" part.
+   * @param string $outer Boundary of the enclosing part.
+   * @param string $inner Boundary for the related part.
+   * @return string
+   */
+  private function GetRelatedHTMLPart($outer, $inner) {
+    $body = sprintf("--%s%s", $outer, $this->LE);
+    $body .= sprintf("Content-Type: %s;%s\ttype=\"text/html\";%s\tboundary=\"%s\"%s", 'multipart/related', $this->LE, $this->LE, $inner, $this->LE.$this->LE);
+    $body .= $this->GetBoundary($inner, '', 'text/html', '') . $this->LE;
+    $body .= $this->EncodeString($this->Body, $this->Encoding);
+    $body .= $this->LE.$this->LE;
+    $body .= $this->AttachAll($inner, 'inline');
+    return $body;
+  }
+
+  /**
+   * Returns true if an attachment which is not inline is present.
+   * @return bool
+   */
+  public function AttachmentExists() {
+    foreach ($this->attachment as $attachment) {
+      if ($attachment[6] == 'attachment') {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Adds an embedded image from a string, like AddEmbeddedImage() does
+   * from a file. Refer to it in the HTML body as "cid:<$cid>".
+   * @param string $string Image data.
+   * @param string $cid Content ID.
+   * @param string $name Name of the image.
+   * @param string $encoding File encoding (see $Encoding).
+   * @param string $type MIME type, like "image/png".
+   * @return void
+   */
+  public function AddStringEmbeddedImage($string, $cid, $name = '', $encoding = 'base64', $type = 'application/octet-stream') {
+    $this->attachment[] = array(
+      0 => $string,
+      1 => $name,
+      2 => basename($name),
+      3 => $encoding,
+      4 => $type,
+      5 => true,  // isStringAttachment
+      6 => 'inline',
+      7 => $cid
+    );
+  }
+  // PHORGE CODE END
 
   /**
    * Encodes attachment in requested format.

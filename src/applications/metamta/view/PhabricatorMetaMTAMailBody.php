@@ -165,6 +165,31 @@ final class PhabricatorMetaMTAMailBody extends Phobject {
   }
 
 
+  /**
+   * Add an inline attachment (an image the HTML body shows with "cid:"),
+   * once per content ID.
+   *
+   * @param PhabricatorMailAttachment $attachment Attachment with a content
+   *   ID.
+   * @return $this
+   * @task compose
+   */
+  public function addInlineAttachment(PhabricatorMailAttachment $attachment) {
+    $content_id = $attachment->getContentID();
+    if ($content_id === null) {
+      throw new Exception(pht('An inline attachment needs a content ID.'));
+    }
+
+    foreach ($this->attachments as $existing) {
+      if ($existing->getContentID() === $content_id) {
+        return $this;
+      }
+    }
+
+    return $this->addAttachment($attachment);
+  }
+
+
 /* -(  Rendering  )---------------------------------------------------------- */
 
 

@@ -11,6 +11,10 @@ final class PhabricatorMailSMTPAdapter
     );
   }
 
+  public function supportsInlineAttachments() {
+    return true;
+  }
+
   public function supportsMessageIDHeader() {
     return $this->guessIfHostSupportsMessageID(
       $this->getOption('message-id'),
@@ -141,16 +145,7 @@ final class PhabricatorMailSMTPAdapter
       }
     }
 
-    $attachments = $message->getAttachments();
-    if ($attachments) {
-      foreach ($attachments as $attachment) {
-        $smtp->AddStringAttachment(
-          $attachment->getData(),
-          $attachment->getFilename(),
-          'base64',
-          $attachment->getMimeType());
-      }
-    }
+    $smtp->addMessageAttachments($message);
 
     $smtp->Send();
   }

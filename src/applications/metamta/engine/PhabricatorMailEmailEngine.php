@@ -64,9 +64,6 @@ final class PhabricatorMailEmailEngine
     $message->setToAddresses($to_addresses);
     $message->setCCAddresses($cc_addresses);
 
-    $attachments = $this->newEmailAttachments();
-    $message->setAttachments($attachments);
-
     $subject = $this->newEmailSubject();
     $message->setSubject($subject);
 
@@ -142,18 +139,40 @@ final class PhabricatorMailEmailEngine
       $send_html = $this->shouldSendHTML();
     }
 
+    $attachments = $this->newEmailAttachments();
+    $inline = array();
+    foreach ($attachments as $key => $attachment) {
+      if ($attachment->isInline()) {
+        $inline[] = $attachment;
+        unset($attachments[$key]);
+      }
+    }
+
+    $sent_html = false;
     if ($send_html) {
       $html_body = $mail->getHTMLBody();
       if (phutil_nonempty_string($html_body)) {
+        list($html_body, $inline) = $this->resolveInlineAttachments(
+          $html_body,
+          $inline);
+
         // NOTE: We just drop the entire HTML body if it won't fit. Safely
         // truncating HTML is hard, and we already have the text body to fall
         // back to.
         if (strlen($html_body) <= $body_limit) {
           $message->setHTMLBody($html_body);
           $body_limit -= strlen($html_body);
+          $sent_html = true;
         }
       }
     }
+
+    // Inline attachments only make sense next to the HTML body which shows
+    // them.
+    if ($sent_html) {
+      $attachments = array_merge($inline, $attachments);
+    }
+    $message->setAttachments(array_values($attachments));
 
     // Pass the headers to the mailer, then save the state so we can show
     // them in the web UI. If the mail must be encrypted, we remove headers
@@ -440,6 +459,43 @@ final class PhabricatorMailEmailEngine
     $headers[] = $this->newEmailHeader('Thread-Index', $thread_index);
 
     return $headers;
+  }
+
+  /**
+   * Point the HTML body at the fallback URIs of inline attachments which
+   * can not be sent: the mailer does not support them, or the data is gone.
+   *
+   * @param string $html_body
+   * @param list<PhabricatorMailAttachment> $inline
+   * @return pair<string, list<PhabricatorMailAttachment>> HTML body, inline
+   *   attachments to send.
+   */
+  private function resolveInlineAttachments($html_body, array $inline) {
+    $mailer = $this->getMailer();
+    $can_inline = $mailer->supportsInlineAttachments();
+
+    $send = array();
+    $replace = array();
+    foreach ($inline as $attachment) {
+      if ($can_inline && $attachment->getData() !== null) {
+        $send[] = $attachment;
+        continue;
+      }
+
+      $fallback = $attachment->getFallbackURI();
+      if ($fallback === null) {
+        $fallback = '';
+      }
+
+      $cid = 'cid:'.$attachment->getContentID();
+      $replace['"'.$cid.'"'] = '"'.phutil_escape_html($fallback).'"';
+    }
+
+    if ($replace) {
+      $html_body = strtr($html_body, $replace);
+    }
+
+    return array($html_body, $send);
   }
 
   private function newEmailAttachments() {

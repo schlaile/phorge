@@ -11,6 +11,10 @@ final class PhabricatorMailSendmailAdapter
     );
   }
 
+  public function supportsInlineAttachments() {
+    return true;
+  }
+
   public function supportsMessageIDHeader() {
     return $this->guessIfHostSupportsMessageID(
       $this->getOption('message-id'),

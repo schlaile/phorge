@@ -12,12 +12,22 @@ final class PhabricatorMailTestAdapter
   private $guts = array();
 
   private $supportsMessageID;
+  private $supportsInline;
   private $failPermanently;
   private $failTemporarily;
 
   public function setSupportsMessageID($support) {
     $this->supportsMessageID = $support;
     return $this;
+  }
+
+  public function setSupportsInlineAttachments($support) {
+    $this->supportsInline = $support;
+    return $this;
+  }
+
+  public function supportsInlineAttachments() {
+    return (bool)$this->supportsInline;
   }
 
   public function setFailPermanently($fail) {
@@ -142,6 +152,7 @@ final class PhabricatorMailTestAdapter
         'data' => $attachment->getData(),
         'filename' => $attachment->getFilename(),
         'mimetype' => $attachment->getMimeType(),
+        'contentID' => $attachment->getContentID(),
       );
     }
     $guts['attachments'] = $file_list;

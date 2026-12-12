@@ -27,6 +27,17 @@ abstract class PhabricatorMailAdapter
   abstract public function sendMessage(PhabricatorMailExternalMessage $message);
 
   /**
+   * Can this mailer send inline attachments (images the HTML body shows
+   * with "cid:" URIs, see PhabricatorMailAttachment::setContentID())?
+   * Mailers which can not get the fallback URIs of those images instead.
+   *
+   * @return bool
+   */
+  public function supportsInlineAttachments() {
+    return false;
+  }
+
+  /**
    * Return true if this adapter supports setting a "Message-ID" when sending
    * email.
    *
