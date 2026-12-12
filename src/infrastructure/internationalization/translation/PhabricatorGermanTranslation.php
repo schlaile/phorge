@@ -2,7 +2,7 @@
 
 /**
  * Generated from phorge-patches/translation/de/work/phorge-de-work.po
- * Generated at 2026-12-12 09:33:54 UTC
+ * Generated at 2026-12-12 15:31:34 UTC
  *
  * This file is machine-generated. Edit the PO source instead.
  */
@@ -9536,6 +9536,7 @@ HINWEIS: Diese Eigenschaft wird gecacht. Nach Änderungen muss der Cache geleert
       'Mail %d' => 'Mail %d',
       'Mail (Received)' => 'Mail (Empfangen)',
       'Mail (Sent)' => 'Mail (Gesendet)',
+      'Mail Avatar (100px × 100px)' => 'Mail-Avatar (100 px × 100 px)',
       'Mail Body' => 'E-Mail-Text',
       'Mail Body: Email Login' => 'Mail-Text: E-Mail-Anmeldung',
       'Mail Body: Set Password' => 'E-Mail-Text: Passwort festlegen',
