@@ -3974,7 +3974,7 @@ abstract class PhabricatorApplicationTransactionEditor
       $header_image = phutil_tag(
         'td',
         array(
-          'style' => 'vertical-align: top; padding-right: 8px; width: 50px;',
+          'style' => 'vertical-align: top; padding-right: 8px; width: 75px;',
         ),
         $header_image);
     }
@@ -4018,7 +4018,7 @@ abstract class PhabricatorApplicationTransactionEditor
                     array(
                       'style' =>
                         'vertical-align: top; padding-right: 8px; '.
-                        'width: 50px;',
+                        'width: 75px;',
                     ),
                     $image),
                   phutil_tag('td', array(), $header_html),
@@ -4126,14 +4126,14 @@ abstract class PhabricatorApplicationTransactionEditor
         'src' => 'cid:'.$content_id,
         'alt' => $user->getUsername(),
         'title' => $title,
-        'width' => 50,
-        'height' => 50,
+        'width' => 75,
+        'height' => 75,
         'style' => 'display: block; border-radius: 3px;',
       ));
   }
 
   /**
-   * The small variant of a picture for mail (100px, shown at 50px): profile
+   * The small variant of a picture for mail (100px, shown at 75px): profile
    * pictures are 400px, too much to send with every mail. Builtin pictures
    * are small anyway and go as they are, as does a picture which can not
    * be transformed.
