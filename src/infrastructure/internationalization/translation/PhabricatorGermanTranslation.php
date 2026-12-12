@@ -2,7 +2,7 @@
 
 /**
  * Generated from phorge-patches/translation/de/work/phorge-de-work.po
- * Generated at 2026-12-09 09:30:05 UTC
+ * Generated at 2026-12-12 09:33:54 UTC
  *
  * This file is machine-generated. Edit the PO source instead.
  */
@@ -326,7 +326,7 @@ Kopiere nach Abschluss der Konfiguration die **Client ID** und das **Client Secr
       '%s can take this action.' => '%s kann diese Aktion ausführen.',
       '%s cancelled %s.' => '%s hat %s abgesagt.',
       '%s cancelled this event.' => '%s hat den Termin abgesagt.',
-      '%s changed %s automation blueprint(s), added %s: %s; removed %s: %s.' => '%s hat %s Automatisierungs-Blueprint(s) geändert, %s hinzugefügt: %s; %s entfernt: %s.',
+      '%s changed %s automation blueprint(s), added %s: %s; removed %s: %s.' => '%s hat %s Automatisierungs-Blaupause(n) geändert, %s hinzugefügt: %s; %s entfernt: %s.',
       '%s changed %s blocking reviewer(s) for %s, added %s: %s; removed %s: %s.' => '%s hat %s blockierende(n) Reviewer für %s geändert, %s hinzugefügt: %s; %s entfernt: %s.',
       '%s changed %s blocking reviewer(s), added %s: %s; removed %s: %s.' => '%s hat %s blockierende(n) Reviewer geändert, %s hinzugefügt: %s; %s entfernt: %s.',
       '%s changed %s from %s to %s on %s.' => '%s hat %s von %s nach %s innerhalb von %s geändert.',
@@ -5197,7 +5197,7 @@ WICHTIG: Dieses Feature ist neu, experimentell und nicht offiziell unterstützt.
       'Configure a connection to an LDAP server so that users can use their LDAP credentials to log in.' => 'Eine Verbindung zu einem LDAP-Server konfigurieren, damit Benutzer ihre LDAP-Zugangsdaten zum Anmelden verwenden können.',
       'Configure account settings for all users, or just yourself' => 'Kontoeinstellungen für alle Benutzer oder nur für dich selbst konfigurieren',
       'Configure an automatic update frequency.' => 'Automatische Aktualisierungshäufigkeit konfigurieren.',
-      'Configure blueprints so Drydock can build resources, like hosts and working copies.' => 'Blueprints so konfigurieren, dass Drydock Ressourcen wie Hosts und Working Copies erstellen kann.',
+      'Configure blueprints so Drydock can build resources, like hosts and working copies.' => 'Blaupausen so konfigurieren, dass Drydock Ressourcen wie Hosts und Working Copies erstellen kann.',
       'Configure bulk job __id__ to run silently (without sending mail or publishing notifications).' => 'Stapeljob __id__ so konfigurieren, dass er still ausgeführt wird (ohne E-Mails zu senden oder Benachrichtigungen zu veröffentlichen).',
       'Configure core options, including URIs.' => 'Kernoptionen einschließlich URIs konfigurieren.',
       'Configure creating and editing Named Policies.' => 'Erstellen und Bearbeiten benannter Richtlinien konfigurieren.',
@@ -14271,7 +14271,7 @@ Ersetze alle Bedingungen "Reviewer" durch "Annehmende Reviewer".%sWeitere Inform
       'Some of the Almanac Services defined by this blueprint could not be loaded. They may be invalid, no longer exist, or be of the wrong type: %s.' => 'Einige der von dieser Blaupause definierten Almanac-Services konnten nicht geladen werden. Sie sind möglicherweise ungültig, nicht mehr vorhanden oder vom falschen Typ: %s.',
       'Some of the addresses you entered do not appear to be valid recipients. Review the table below. You can revise the address list, or ignore these errors and continue.' => 'Einige der eingegebenen Adressen scheinen keine gültigen Empfänger zu sein. Überprüfe die Tabelle unten. Du kannst die Adressliste überarbeiten oder diese Fehler ignorieren und fortfahren.',
       'Some of the selected PHIDs in field "%s" are invalid or restricted: %s.' => 'Einige der ausgewählten PHIDs im Feld "%s" sind ungültig oder eingeschränkt: %s.',
-      'Some of the selected automation blueprints are invalid or restricted: %s.' => 'Einige der ausgewählten Automatisierungs-Blueprints sind ungültig oder eingeschränkt: %s.',
+      'Some of the selected automation blueprints are invalid or restricted: %s.' => 'Einige der ausgewählten Automatisierungs-Blaupausen sind ungültig oder eingeschränkt: %s.',
       'Some of these errors are caused by access control problems. The user you are connecting with does not have permission to see all of the database or tables that this software uses. You need to GRANT the user more permission, or use a different user.' => 'Einige dieser Fehler werden durch Probleme mit der Zugriffskontrolle verursacht. Der Benutzer, mit dem du dich verbindest, hat keine Berechtigung, alle Datenbanken oder Tabellen zu sehen, die diese Software verwendet. Du musst dem Benutzer per GRANT mehr Berechtigungen geben oder einen anderen Benutzer verwenden.',
       'Some of these errors are caused by surplus schemata (extra tables or columns which this software does not expect). These are not serious. For information on resolving these issues, see the "Surplus Schemata" section in the "Managing Storage Adjustments" article in the documentation.' => 'Einige dieser Fehler werden durch überschüssige Schemata verursacht (zusätzliche Tabellen oder Spalten, die diese Software nicht erwartet). Diese Probleme sind nicht schwerwiegend. Informationen zur Behebung findest du im Abschnitt "Surplus Schemata" des Artikels "Managing Storage Adjustments" in der Dokumentation.',
       'Some patches could not be applied: %s' => 'Einige Patches konnten nicht angewendet werden: %s',
