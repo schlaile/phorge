@@ -433,7 +433,7 @@ final class PhabricatorCalendarEventSearchEngine
     $month_view->setBrowseURI(
       $this->getURI('query/'.$query->getQueryKey().'/'));
 
-    $from = $this->getQueryDateFrom($query)->getDateTime();
+    $from = $this->newDisplayDateTime($start_year, $start_month, 1);
 
     $crumbs = array();
     $crumbs[] = id(new PHUICrumbView())
@@ -505,7 +505,7 @@ final class PhabricatorCalendarEventSearchEngine
     $browse_uri = $this->getURI('query/'.$query->getQueryKey().'/');
     $day_view->setBrowseURI($browse_uri);
 
-    $from = $this->getQueryDateFrom($query)->getDateTime();
+    $from = $this->newDisplayDateTime($start_year, $start_month, $start_day);
     $month_uri = $browse_uri.$from->format('Y/m/');
 
     $crumbs = array(
@@ -561,6 +561,25 @@ final class PhabricatorCalendarEventSearchEngine
       $start_day = $day;
     }
     return array($start_year, $start_month, $start_day);
+  }
+
+  /**
+   * Build the date shown in headers and crumbs of the month and day views.
+   *
+   * Saved queries store a disabled "Occurs After" value which still carries
+   * the date the query was saved on, so the displayed period must come from
+   * the computed year, month and day instead of the raw query value.
+   *
+   * @param string|int $year
+   * @param string|int $month
+   * @param string|int $day
+   * @return DateTime
+   */
+  private function newDisplayDateTime($year, $month, $day) {
+    $viewer = $this->requireViewer();
+    $timezone = new DateTimeZone($viewer->getTimezoneIdentifier());
+
+    return new DateTime("{$year}-{$month}-{$day}", $timezone);
   }
 
   public function getPageSize(PhabricatorSavedQuery $saved) {
