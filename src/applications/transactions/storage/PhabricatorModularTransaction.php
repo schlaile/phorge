@@ -134,6 +134,10 @@ abstract class PhabricatorModularTransaction
     return parent::shouldHideForMail($xactions);
   }
 
+  final public function getMailMood() {
+    return $this->getTransactionImplementation()->getMailMood();
+  }
+
   final public function shouldHideForNotifications() {
     $hide = $this->getTransactionImplementation()->shouldHideForNotifications();
 

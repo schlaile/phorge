@@ -80,6 +80,15 @@ abstract class PhabricatorModularTransactionType
     return null;
   }
 
+  /**
+   * See PhabricatorApplicationTransaction::getMailMood().
+   *
+   * @return string|null Mood key (PhabricatorUserMood), or null.
+   */
+  public function getMailMood() {
+    return null;
+  }
+
   public function shouldHideForNotifications() {
     return null;
   }

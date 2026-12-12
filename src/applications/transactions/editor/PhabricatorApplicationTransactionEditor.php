@@ -4043,7 +4043,8 @@ abstract class PhabricatorApplicationTransactionEditor
 
   /**
    * The transaction whose author the picture at the top of the mail shows:
-   * the first one written by a user.
+   * the first one written by a user, or rather the first one of that user
+   * with a mood.
    *
    * @param list<PhabricatorApplicationTransaction> $xactions Transactions
    *   shown in the mail.
@@ -4052,12 +4053,22 @@ abstract class PhabricatorApplicationTransactionEditor
    */
   private function getMailImageTransaction(array $xactions) {
     $user_type = PhabricatorPeopleUserPHIDType::TYPECONST;
+    $first = null;
     foreach ($xactions as $xaction) {
-      if (phid_get_type($xaction->getAuthorPHID()) === $user_type) {
+      $author_phid = $xaction->getAuthorPHID();
+      if (phid_get_type($author_phid) !== $user_type) {
+        continue;
+      }
+      if (!$first) {
+        $first = $xaction;
+      } else if ($author_phid !== $first->getAuthorPHID()) {
+        continue;
+      }
+      if ($xaction->getMailMood() !== null) {
         return $xaction;
       }
     }
-    return null;
+    return $first;
   }
 
   /**
@@ -4079,11 +4090,20 @@ abstract class PhabricatorApplicationTransactionEditor
       return null;
     }
 
-    $spec = $this->loadMailImageFile($author_phid);
+    $mood = $xaction->getMailMood();
+    $spec = $this->loadMailImageFile($author_phid, $mood);
     if (!$spec) {
       return null;
     }
-    list($user, $file) = $spec;
+    list($user, $file, $mood) = $spec;
+
+    $title = $user->getFullName();
+    if ($mood !== null) {
+      $title = pht(
+        '%s: %s',
+        $title,
+        PhabricatorUserMood::getMoodName($mood));
+    }
 
     $domain = id(new PhutilURI(PhabricatorEnv::getProductionURI('/')))
       ->getDomain();
@@ -4104,7 +4124,7 @@ abstract class PhabricatorApplicationTransactionEditor
       array(
         'src' => 'cid:'.$content_id,
         'alt' => $user->getUsername(),
-        'title' => $user->getFullName(),
+        'title' => $title,
         'width' => 32,
         'height' => 32,
         'style' => 'display: block; border-radius: 3px;',
@@ -4112,16 +4132,23 @@ abstract class PhabricatorApplicationTransactionEditor
   }
 
   /**
-   * Load the picture of a user for mail: the profile picture, else the
-   * generated default picture.
+   * Load the picture of a user for mail: the picture for a mood, else the
+   * profile picture, else the generated default picture.
    *
    * @param string $user_phid User PHID.
-   * @return pair<PhabricatorUser, PhabricatorFile>|null
+   * @param string|null $mood Mood key (PhabricatorUserMood), or null.
+   * @return list|null User, file and the mood the file is for (null for
+   *   the profile picture), or null without a picture.
    * @task mail
    */
-  private function loadMailImageFile($user_phid) {
-    if (array_key_exists($user_phid, $this->mailImageFiles)) {
-      return $this->mailImageFiles[$user_phid];
+  private function loadMailImageFile($user_phid, $mood = null) {
+    if ($mood !== null && !PhabricatorUserMood::isValidMood($mood)) {
+      $mood = null;
+    }
+
+    $cache_key = $user_phid.':'.$mood;
+    if (array_key_exists($cache_key, $this->mailImageFiles)) {
+      return $this->mailImageFiles[$cache_key];
     }
 
     $viewer = PhabricatorUser::getOmnipotentUser();
@@ -4131,7 +4158,17 @@ abstract class PhabricatorApplicationTransactionEditor
       ->setViewer($viewer)
       ->withPHIDs(array($user_phid))
       ->executeOne();
-    if ($user) {
+    if ($user && $mood !== null) {
+      $mood_files = PhabricatorUserMoodImage::loadImageFiles(
+        $viewer,
+        array($user_phid),
+        $mood);
+      if (isset($mood_files[$user_phid])) {
+        $result = array($user, $mood_files[$user_phid], $mood);
+      }
+    }
+
+    if ($user && !$result) {
       $file_phids = array_filter(
         array(
           $user->getProfileImagePHID(),
@@ -4145,14 +4182,14 @@ abstract class PhabricatorApplicationTransactionEditor
         $files = mpull($files, null, 'getPHID');
         foreach ($file_phids as $file_phid) {
           if (isset($files[$file_phid])) {
-            $result = array($user, $files[$file_phid]);
+            $result = array($user, $files[$file_phid], null);
             break;
           }
         }
       }
     }
 
-    $this->mailImageFiles[$user_phid] = $result;
+    $this->mailImageFiles[$cache_key] = $result;
     return $result;
   }
 

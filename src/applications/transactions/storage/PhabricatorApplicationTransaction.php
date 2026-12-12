@@ -853,6 +853,16 @@ abstract class PhabricatorApplicationTransaction
     return $this->getTitleForMailWithRenderingTarget(self::TARGET_TEXT);
   }
 
+  /**
+   * A mood of the author for this transaction (a key of PhabricatorUserMood):
+   * mail then shows the author's picture for it, if there is one.
+   *
+   * @return string|null Mood key, or null for the profile picture.
+   */
+  public function getMailMood() {
+    return null;
+  }
+
   public function getTitleForHTMLMail() {
     // TODO: For now, rendering this with TARGET_HTML generates links with
     // bad targets ("/x/y/" instead of "https://dev.example.com/x/y/"). Throw
