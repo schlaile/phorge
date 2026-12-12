@@ -8,6 +8,7 @@ final class PhabricatorFileThumbnailTransform
   const TRANSFORM_THUMBGRID = 'thumbgrid';
   const TRANSFORM_PREVIEW = 'preview';
   const TRANSFORM_WORKCARD = 'workcard';
+  const TRANSFORM_MAIL_AVATAR = 'mailavatar';
 
   private $name;
   private $key;
@@ -79,6 +80,11 @@ final class PhabricatorFileThumbnailTransform
         ->setKey(self::TRANSFORM_WORKCARD)
         ->setScaleUp(true)
         ->setDimensions(526, null),
+      id(new self())
+        ->setName(pht("Mail Avatar (100px \xC3\x97 100px)"))
+        ->setKey(self::TRANSFORM_MAIL_AVATAR)
+        ->setDimensions(100, 100)
+        ->setScaleUp(true),
     );
   }
 

@@ -3974,7 +3974,7 @@ abstract class PhabricatorApplicationTransactionEditor
       $header_image = phutil_tag(
         'td',
         array(
-          'style' => 'vertical-align: top; padding-right: 8px; width: 32px;',
+          'style' => 'vertical-align: top; padding-right: 8px; width: 50px;',
         ),
         $header_image);
     }
@@ -4018,7 +4018,7 @@ abstract class PhabricatorApplicationTransactionEditor
                     array(
                       'style' =>
                         'vertical-align: top; padding-right: 8px; '.
-                        'width: 32px;',
+                        'width: 50px;',
                     ),
                     $image),
                   phutil_tag('td', array(), $header_html),
@@ -4096,6 +4096,7 @@ abstract class PhabricatorApplicationTransactionEditor
       return null;
     }
     list($user, $file, $mood) = $spec;
+    $file = $this->getMailImageVariant($file);
 
     $title = $user->getFullName();
     if ($mood !== null) {
@@ -4125,10 +4126,47 @@ abstract class PhabricatorApplicationTransactionEditor
         'src' => 'cid:'.$content_id,
         'alt' => $user->getUsername(),
         'title' => $title,
-        'width' => 32,
-        'height' => 32,
+        'width' => 50,
+        'height' => 50,
         'style' => 'display: block; border-radius: 3px;',
       ));
+  }
+
+  /**
+   * The small variant of a picture for mail (100px, shown at 50px): profile
+   * pictures are 400px, too much to send with every mail. Builtin pictures
+   * are small anyway and go as they are, as does a picture which can not
+   * be transformed.
+   *
+   * @param PhabricatorFile $file Picture.
+   * @return PhabricatorFile The picture to embed.
+   * @task mail
+   */
+  private function getMailImageVariant(PhabricatorFile $file) {
+    if ($file->isBuiltin()) {
+      return $file;
+    }
+
+    try {
+      $xform = PhabricatorFileTransform::getTransformByKey(
+        PhabricatorFileThumbnailTransform::TRANSFORM_MAIL_AVATAR);
+      if (!$xform->canApplyTransform($file)) {
+        return $file;
+      }
+
+      $unguarded = AphrontWriteGuard::beginScopedUnguardedWrites();
+      $small = $xform->getOrExecuteTransformExplicit($file);
+      unset($unguarded);
+    } catch (Exception $ex) {
+      phlog($ex);
+      return $file;
+    }
+
+    if (!$small) {
+      return $file;
+    }
+
+    return $small;
   }
 
   /**
