@@ -94,6 +94,7 @@ abstract class PhabricatorApplicationTransactionEditor
   private $subEditors = array();
   private $publishableObject;
   private $publishableTransactions;
+  private $mailImageFiles = array();
 
   const STORAGE_ENCODING_BINARY = 'binary';
 
@@ -3964,10 +3965,27 @@ abstract class PhabricatorApplicationTransactionEditor
         "\n",
       ));
 
+    $header_image = null;
+    $image_xaction = $this->getMailImageTransaction($xactions);
+    if ($image_xaction) {
+      $header_image = $this->renderMailAuthorImage($body, $image_xaction);
+    }
+    if ($header_image !== null) {
+      $header_image = phutil_tag(
+        'td',
+        array(
+          'style' => 'vertical-align: top; padding-right: 8px; width: 32px;',
+        ),
+        $header_image);
+    }
+
     $headers_html = phutil_tag(
       'table',
       array(),
-      phutil_tag('tr', array(), array($header_action, $header_button)));
+      phutil_tag(
+        'tr',
+        array(),
+        array($header_image, $header_action, $header_button)));
 
     $body->addRawHTMLSection($headers_html);
 
@@ -3986,6 +4004,26 @@ abstract class PhabricatorApplicationTransactionEditor
 
         $header_html = $this->getTitleForHTMLMail($xaction);
         if ($header_html !== null) {
+          $image = $this->renderMailAuthorImage($body, $xaction);
+          if ($image !== null) {
+            $header_html = phutil_tag(
+              'table',
+              array(),
+              phutil_tag(
+                'tr',
+                array(),
+                array(
+                  phutil_tag(
+                    'td',
+                    array(
+                      'style' =>
+                        'vertical-align: top; padding-right: 8px; '.
+                        'width: 32px;',
+                    ),
+                    $image),
+                  phutil_tag('td', array(), $header_html),
+                )));
+          }
           $body->addRawHTMLSection($header_html);
         }
       }
@@ -4001,6 +4039,121 @@ abstract class PhabricatorApplicationTransactionEditor
       }
     }
 
+  }
+
+  /**
+   * The transaction whose author the picture at the top of the mail shows:
+   * the first one written by a user.
+   *
+   * @param list<PhabricatorApplicationTransaction> $xactions Transactions
+   *   shown in the mail.
+   * @return PhabricatorApplicationTransaction|null
+   * @task mail
+   */
+  private function getMailImageTransaction(array $xactions) {
+    $user_type = PhabricatorPeopleUserPHIDType::TYPECONST;
+    foreach ($xactions as $xaction) {
+      if (phid_get_type($xaction->getAuthorPHID()) === $user_type) {
+        return $xaction;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The picture of the author of a transaction, as an image embedded in
+   * the mail (an inline attachment of the body).
+   *
+   * @param PhabricatorMetaMTAMailBody $body Body the picture is added to.
+   * @param PhabricatorApplicationTransaction $xaction Transaction.
+   * @return PhutilSafeHTML|null The image tag, or null without a picture.
+   * @task mail
+   */
+  private function renderMailAuthorImage(
+    PhabricatorMetaMTAMailBody $body,
+    PhabricatorApplicationTransaction $xaction) {
+
+    $author_phid = $xaction->getAuthorPHID();
+    $user_type = PhabricatorPeopleUserPHIDType::TYPECONST;
+    if (phid_get_type($author_phid) !== $user_type) {
+      return null;
+    }
+
+    $spec = $this->loadMailImageFile($author_phid);
+    if (!$spec) {
+      return null;
+    }
+    list($user, $file) = $spec;
+
+    $domain = id(new PhutilURI(PhabricatorEnv::getProductionURI('/')))
+      ->getDomain();
+    $content_id = $file->getPHID().'@'.$domain;
+
+    $attachment = id(new PhabricatorMailAttachment(
+      null,
+      $file->getName(),
+      $file->getMimeType()))
+      ->setSourceFile($file)
+      ->setContentID($content_id)
+      ->setFallbackURI(
+        PhabricatorEnv::getProductionURI($file->getBestURI()));
+    $body->addInlineAttachment($attachment);
+
+    return phutil_tag(
+      'img',
+      array(
+        'src' => 'cid:'.$content_id,
+        'alt' => $user->getUsername(),
+        'title' => $user->getFullName(),
+        'width' => 32,
+        'height' => 32,
+        'style' => 'display: block; border-radius: 3px;',
+      ));
+  }
+
+  /**
+   * Load the picture of a user for mail: the profile picture, else the
+   * generated default picture.
+   *
+   * @param string $user_phid User PHID.
+   * @return pair<PhabricatorUser, PhabricatorFile>|null
+   * @task mail
+   */
+  private function loadMailImageFile($user_phid) {
+    if (array_key_exists($user_phid, $this->mailImageFiles)) {
+      return $this->mailImageFiles[$user_phid];
+    }
+
+    $viewer = PhabricatorUser::getOmnipotentUser();
+    $result = null;
+
+    $user = id(new PhabricatorPeopleQuery())
+      ->setViewer($viewer)
+      ->withPHIDs(array($user_phid))
+      ->executeOne();
+    if ($user) {
+      $file_phids = array_filter(
+        array(
+          $user->getProfileImagePHID(),
+          $user->getDefaultProfileImagePHID(),
+        ));
+      if ($file_phids) {
+        $files = id(new PhabricatorFileQuery())
+          ->setViewer($viewer)
+          ->withPHIDs($file_phids)
+          ->execute();
+        $files = mpull($files, null, 'getPHID');
+        foreach ($file_phids as $file_phid) {
+          if (isset($files[$file_phid])) {
+            $result = array($user, $files[$file_phid]);
+            break;
+          }
+        }
+      }
+    }
+
+    $this->mailImageFiles[$user_phid] = $result;
+    return $result;
   }
 
   private function getMailDiffSectionHeader($xaction) {
