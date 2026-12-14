@@ -2159,6 +2159,7 @@ abstract class PhabricatorEditEngine
     }
 
     $raw_xactions = $this->getRawConduitTransactions($request);
+    list($raw_xactions, $mood) = $this->extractConduitMood($raw_xactions);
 
     $identifier = $request->getValue('objectIdentifier');
     if ($identifier) {
@@ -2196,6 +2197,14 @@ abstract class PhabricatorEditEngine
       $types,
       $template);
 
+    if ($mood !== null) {
+      foreach ($xactions as $xaction) {
+        $xaction->setMetadataValue(
+          PhabricatorApplicationTransaction::METADATA_MAIL_MOOD,
+          $mood);
+      }
+    }
+
     $editor = $object->getApplicationTransactionEditor()
       ->setActor($viewer)
       ->setContentSource($request->newContentSource())
@@ -2221,6 +2230,38 @@ abstract class PhabricatorEditEngine
       ),
       'transactions' => $xactions_struct,
     );
+  }
+
+  /**
+   * A pseudo-transaction `{"type": "mood", "value": "<mood key>"}` in a
+   * Conduit edit sets the mood of the author for the whole edit (a key of
+   * PhabricatorUserMood): mail then shows their picture for it. It is not
+   * an edit of its own and works with any EditEngine.
+   *
+   * @param list<map<string, wild>> $xactions Raw Conduit transactions.
+   * @return pair<list<map<string, wild>>, string|null> The others, mood.
+   * @task conduit
+   */
+  private function extractConduitMood(array $xactions) {
+    $mood = null;
+    foreach ($xactions as $key => $xaction) {
+      if ($xaction['type'] !== 'mood') {
+        continue;
+      }
+      $value = $xaction['value'];
+      if (!is_string($value) || !PhabricatorUserMood::isValidMood($value)) {
+        throw new Exception(
+          pht(
+            'Transaction with key "%s" has invalid mood "%s". Valid moods '.
+            'are: %s.',
+            $key,
+            phutil_string_cast(is_string($value) ? $value : gettype($value)),
+            implode(', ', array_keys(PhabricatorUserMood::getMoods()))));
+      }
+      $mood = $value;
+      unset($xactions[$key]);
+    }
+    return array(array_values($xactions), $mood);
   }
 
   private function getRawConduitTransactions(ConduitAPIRequest $request) {

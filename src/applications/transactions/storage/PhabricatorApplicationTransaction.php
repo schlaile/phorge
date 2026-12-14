@@ -9,6 +9,9 @@ abstract class PhabricatorApplicationTransaction
   const TARGET_TEXT = 'text';
   const TARGET_HTML = 'html';
 
+  // A mood of the author chosen for a whole edit (see getMailMood()).
+  const METADATA_MAIL_MOOD = 'mail.mood';
+
   protected $phid;
   protected $objectPHID;
   protected $authorPHID;
@@ -860,6 +863,20 @@ abstract class PhabricatorApplicationTransaction
    * @return string|null Mood key, or null for the profile picture.
    */
   public function getMailMood() {
+    return $this->getMailMoodFromMetadata();
+  }
+
+  /**
+   * A mood chosen for the whole edit (Conduit pseudo-transaction "mood"),
+   * if any: it wins over the mood of the transaction type.
+   *
+   * @return string|null Mood key.
+   */
+  final protected function getMailMoodFromMetadata() {
+    $mood = $this->getMetadataValue(self::METADATA_MAIL_MOOD);
+    if (is_string($mood) && PhabricatorUserMood::isValidMood($mood)) {
+      return $mood;
+    }
     return null;
   }
 
