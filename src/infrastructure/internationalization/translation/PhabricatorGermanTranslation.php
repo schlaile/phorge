@@ -2,7 +2,7 @@
 
 /**
  * Generated from phorge-patches/translation/de/work/phorge-de-work.po
- * Generated at 2026-12-14 19:31:03 UTC
+ * Generated at 2026-12-14 19:44:30 UTC
  *
  * This file is machine-generated. Edit the PO source instead.
  */
@@ -9113,6 +9113,7 @@ LDAP-Fehler #%d: %s',
       'Language used for syntax highlighting. By default, inferred from the title.' => 'Sprache für die Syntaxhervorhebung. Standardmäßig aus dem Titel abgeleitet.',
       'Languages' => 'Sprachen',
       'Languages which define symbols in this repository.' => 'Sprachen, die Symbole in diesem Repository definieren.',
+      'Large' => 'Groß',
       'Large Diff' => 'Großer Diff',
       'Large File Storage Not Configured' => 'Großdateispeicher nicht konfiguriert',
       'Large Files' => 'Große Dateien',
@@ -9943,6 +9944,7 @@ Nach einer Änderung dieses Werts musst Du die Dämonen neu starten. Die meisten
       'Month is out of query range' => 'Der Monat liegt außerhalb des Abfragebereichs',
       'Monthly' => 'Monatlich',
       'Moo' => 'Muh',
+      'Mood pictures saved.' => 'Stimmungsbilder gespeichert.',
       'More Applications' => 'Weitere Anwendungen',
       'More Branches…' => 'Weitere Branches…',
       'More Results' => 'Weitere Ergebnisse',
