@@ -2,7 +2,7 @@
 
 /**
  * Generated from phorge-patches/translation/de/work/phorge-de-work.po
- * Generated at 2026-12-14 18:28:12 UTC
+ * Generated at 2026-12-14 19:31:03 UTC
  *
  * This file is machine-generated. Edit the PO source instead.
  */
@@ -6364,6 +6364,7 @@ Diese ausgefransten Kanten sind eine erwartbare Folge der Objektvernichtung, und
       'Disallowed' => 'Nicht erlaubt',
       'Disallowed ssh option "%s" given with "-o". Allowed options are: %s.' => 'Unzulässige SSH-Option "%s" mit "-o" angegeben. Zulässige Optionen sind: %s.',
       'Discard Edit' => 'Bearbeitung verwerfen',
+      'Discarding' => 'Wegwerfen',
       'Disconnected' => 'Getrennt',
       'Discover all commits, even if they are ancestors of known commits. This can repair gaps in repository history.' => 'Alle Commits ermitteln, auch wenn sie Vorfahren bereits bekannter Commits sind. Dadurch können Lücken in der Repository-Historie repariert werden.',
       'Discover commits in __repository__.' => 'Commits in Repository __repository__ ermitteln.',
@@ -11328,6 +11329,7 @@ Wenn Du "STRICT_ALL_TABLES" nicht aktivieren kannst oder willst, kannst Du diese
       'Other task activity not listed above occurs.' => 'Andere Aufgabenaktivität, die oben nicht aufgeführt ist.',
       'Other: %s' => 'Andere: %s',
       'Out of Range' => 'Außerhalb des Bereichs',
+      'Out with it.' => 'Weg damit.',
       'Outbound Mail' => 'Ausgehende Mail',
       'Outbox' => 'Postausgang',
       'Outgoing mail is stamped with labels like `actor(alice)` which can be used to
