@@ -24,6 +24,8 @@ final class PhabricatorPeopleProfileMoodsController
     }
     $this->setUser($user);
     $done_uri = '/p/'.$user->getUserName().'/';
+    // After saving, stay here: pictures are usually tried one after another.
+    $self_uri = $this->getApplicationURI('moods/'.$user->getID().'/');
     $moods = PhabricatorUserMood::getMoods();
 
     $rows = id(new PhabricatorUserMoodImage())->loadAllWhere(
@@ -66,7 +68,8 @@ final class PhabricatorPeopleProfileMoodsController
         $row->setFilePHID($xformed->getPHID())->save();
       }
       if (!$errors) {
-        return id(new AphrontRedirectResponse())->setURI($done_uri);
+        return id(new AphrontRedirectResponse())
+          ->setURI($self_uri.'?saved=1');
       }
     }
 
@@ -93,13 +96,7 @@ final class PhabricatorPeopleProfileMoodsController
       $current = null;
       if ($file) {
         $current = array(
-          phutil_tag('img', array(
-            'src' => $file->getBestURI(),
-            'width' => 50,
-            'height' => 50,
-            'style' => 'border-radius: 3px; vertical-align: middle; '.
-              'margin-right: 8px;',
-          )),
+          $this->renderPreview($file->getBestURI()),
           phutil_tag('label', array(), array(
             phutil_tag('input', array(
               'type' => 'checkbox',
@@ -124,7 +121,7 @@ final class PhabricatorPeopleProfileMoodsController
     }
     $form->appendChild(
       id(new AphrontFormSubmitControl())
-        ->addCancelButton($done_uri)
+        ->addCancelButton($done_uri, pht('Done'))
         ->setValue(pht('Save Mood Pictures')));
 
     $title = pht('Edit Mood Pictures');
@@ -133,6 +130,12 @@ final class PhabricatorPeopleProfileMoodsController
       ->setFormErrors($errors)
       ->setBackground(PHUIObjectBoxView::BLUE_PROPERTY)
       ->setForm($form);
+    if ($request->getBool('saved') && !$errors) {
+      $box->setInfoView(
+        id(new PHUIInfoView())
+          ->setSeverity(PHUIInfoView::SEVERITY_NOTICE)
+          ->appendChild(pht('Mood pictures saved.')));
+    }
 
     $crumbs = $this->buildApplicationCrumbs();
     $crumbs->addTextCrumb($title);
@@ -151,6 +154,42 @@ final class PhabricatorPeopleProfileMoodsController
         $user,
         PhabricatorPeopleProfileMenuEngine::ITEM_MANAGE))
       ->appendChild($view);
+  }
+
+  /**
+   * The picture at 50px; on hover, the sizes it is shown at: 50px (lists,
+   * comments), 75px (mail) and large (profile, card).
+   */
+  private function renderPreview($uri) {
+    require_celerity_resource('people-moods-css');
+
+    $sizes = array();
+    foreach (array(50 => '50px', 75 => '75px', 200 => pht('Large')) as
+      $px => $label) {
+      $sizes[] = phutil_tag(
+        'div',
+        array('class' => 'people-mood-size'),
+        array(
+          phutil_tag('img', array(
+            'src' => $uri,
+            'width' => $px,
+            'height' => $px,
+          )),
+          $label,
+        ));
+    }
+
+    return phutil_tag(
+      'span',
+      array('class' => 'people-mood-preview'),
+      array(
+        phutil_tag('img', array(
+          'src' => $uri,
+          'width' => 50,
+          'height' => 50,
+        )),
+        phutil_tag('div', array('class' => 'people-mood-sizes'), $sizes),
+      ));
   }
 
 }

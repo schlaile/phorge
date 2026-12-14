@@ -1,0 +1,48 @@
+/**
+ * @provides people-moods-css
+ */
+
+.people-mood-preview {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.people-mood-preview > img {
+  display: block;
+  border-radius: 3px;
+  cursor: zoom-in;
+}
+
+.people-mood-sizes {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 58px;
+  padding: 8px;
+  background: {$page.content};
+  border: 1px solid {$lightblueborder};
+  border-radius: 3px;
+  box-shadow: {$dropshadow};
+  white-space: nowrap;
+}
+
+.people-mood-preview:hover .people-mood-sizes {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.people-mood-size {
+  text-align: center;
+  color: {$greytext};
+  font-size: {$smallestfontsize};
+}
+
+.people-mood-size img {
+  display: block;
+  border-radius: 3px;
+  margin-bottom: 4px;
+}
