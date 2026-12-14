@@ -2,7 +2,7 @@
 
 /**
  * Generated from phorge-patches/translation/de/work/phorge-de-work.po
- * Generated at 2026-12-12 15:31:34 UTC
+ * Generated at 2026-12-14 18:28:12 UTC
  *
  * This file is machine-generated. Edit the PO source instead.
  */
@@ -7391,6 +7391,7 @@ Für ausführlichere Ausgaben können manuelle Builds auch über die Kommandozei
       'FINDING DOCUMENTATION BOOKS' => 'DOKUMENTATIONSBÜCHER SUCHEN',
       'FREE' => 'FREIGEBEN',
       'Facebook' => 'Facebook',
+      'Facepalm' => 'Facepalm',
       'Fact' => 'Fakt',
       'Fact "%s"' => 'Fakt "%s"',
       'Fact Extraction Report' => 'Faktenextraktionsbericht',
@@ -15008,6 +15009,7 @@ WARNUNG: Diese Methode tut genau das, was auf dem Etikett steht. Wenn Du sie üb
       'Text values that match this regex and are also object names will not be linked.' => 'Textwerte, die diesem regulären Ausdruck entsprechen und zugleich Objektnamen sind, werden nicht verlinkt.',
       'TextMate' => 'TextMate',
       'Thank you for signing this document. Please check your email to verify your signature and complete the process.' => 'Vielen Dank für Deine Unterschrift. Bitte prüfe Deine Emails, um die Unterschrift zu bestätigen und den Vorgang abzuschließen.',
+      'That already existed.' => 'Gab\'s doch schon.',
       'That email address is not verified, but the account it is connected to has at least one other verified address. When an account has at least one verified address, you can only send password reset links to one of the verified addresses. Try a verified address instead.' => 'Diese E-Mail-Adresse ist nicht verifiziert, aber das Konto, mit dem sie verbunden ist, hat mindestens eine andere verifizierte Adresse. Wenn ein Konto mindestens eine verifizierte Adresse hat, kannst Du Links zum Zurücksetzen des Passworts nur an eine der verifizierten Adressen senden. Versuche es stattdessen mit einer verifizierten Adresse.',
       'That user does not exist.' => 'Dieser Benutzer existiert nicht.',
       'That user has already signed this document.' => 'Dieser Benutzer hat das Dokument bereits gezeichnet.',
