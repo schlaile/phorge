@@ -220,7 +220,7 @@ The keys you can provide in a specification are:
   - `mood` //Optional string.// Mood of the author when closing a task with
     this status (one of the mood pictures users can upload, like "happy" or
     "grumpy"); mail then shows the author's picture for it. Without it, the
-    default closed status is "happy", duplicates "pleased", "wontfix"
+    default closed status is "happy", duplicates "facepalm", "wontfix"
     "grumpy", "invalid" "surprised" and "spite" "angry".
   - `mfa` //Optional bool.// Require all edits to this task to be signed with
     multi-factor authentication.

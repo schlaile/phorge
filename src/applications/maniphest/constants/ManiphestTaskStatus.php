@@ -201,7 +201,7 @@ final class ManiphestTaskStatus extends ManiphestConstants {
 
     $special = self::getStatusAttribute($status, 'special');
     if ($special === self::SPECIAL_DUPLICATE) {
-      return PhabricatorUserMood::PLEASED;
+      return PhabricatorUserMood::FACEPALM;
     }
     if ($special === self::SPECIAL_CLOSED) {
       return PhabricatorUserMood::HAPPY;
