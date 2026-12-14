@@ -18,6 +18,7 @@ final class PhabricatorUserMood extends Phobject {
   const SURPRISED = 'surprised';
   const SLEEPING = 'sleeping';
   const FACEPALM = 'facepalm';
+  const DISCARDING = 'discarding';
 
   /**
    * @return map<string, map<string, string>> key => name, description
@@ -63,6 +64,10 @@ final class PhabricatorUserMood extends Phobject {
       self::FACEPALM => array(
         'name' => pht('Facepalm'),
         'description' => pht('That already existed.'),
+      ),
+      self::DISCARDING => array(
+        'name' => pht('Discarding'),
+        'description' => pht('Out with it.'),
       ),
     );
   }

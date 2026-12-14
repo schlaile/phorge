@@ -208,7 +208,7 @@ final class ManiphestTaskStatus extends ManiphestConstants {
     }
 
     $defaults = array(
-      'wontfix' => PhabricatorUserMood::GRUMPY,
+      'wontfix' => PhabricatorUserMood::DISCARDING,
       'invalid' => PhabricatorUserMood::SURPRISED,
       'spite' => PhabricatorUserMood::ANGRY,
     );
