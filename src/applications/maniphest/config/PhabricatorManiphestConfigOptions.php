@@ -217,6 +217,11 @@ The keys you can provide in a specification are:
   - `locked` //Optional string.// Lock tasks in this status. Specify "comments"
     to lock comments (users who can edit the task may override this lock).
     Specify "edits" to prevent anyone except the task owner from making edits.
+  - `mood` //Optional string.// Mood of the author when closing a task with
+    this status (one of the mood pictures users can upload, like "happy" or
+    "grumpy"); mail then shows the author's picture for it. Without it, the
+    default closed status is "happy", duplicates "pleased", "wontfix"
+    "grumpy", "invalid" "surprised" and "spite" "angry".
   - `mfa` //Optional bool.// Require all edits to this task to be signed with
     multi-factor authentication.
 

@@ -180,6 +180,41 @@ final class ManiphestTaskStatus extends ManiphestConstants {
     return self::getStatusAttribute($status, 'transaction.color');
   }
 
+  /**
+   * Mood of the author when closing a task with this status (a key of
+   * PhabricatorUserMood): mail then shows the author's picture for it.
+   * Configured with "mood"; otherwise a default for the special and the
+   * standard closed statuses.
+   *
+   * @param string $status Status constant.
+   * @return string|null Mood key, or null for none.
+   */
+  public static function getStatusMood($status) {
+    $mood = self::getStatusAttribute($status, 'mood');
+    if ($mood !== null) {
+      return PhabricatorUserMood::isValidMood($mood) ? $mood : null;
+    }
+
+    if (self::isOpenStatus($status)) {
+      return null;
+    }
+
+    $special = self::getStatusAttribute($status, 'special');
+    if ($special === self::SPECIAL_DUPLICATE) {
+      return PhabricatorUserMood::PLEASED;
+    }
+    if ($special === self::SPECIAL_CLOSED) {
+      return PhabricatorUserMood::HAPPY;
+    }
+
+    $defaults = array(
+      'wontfix' => PhabricatorUserMood::GRUMPY,
+      'invalid' => PhabricatorUserMood::SURPRISED,
+      'spite' => PhabricatorUserMood::ANGRY,
+    );
+    return idx($defaults, $status);
+  }
+
   public static function isDisabledStatus($status) {
     return self::getStatusAttribute($status, 'disabled');
   }
@@ -295,7 +330,19 @@ final class ManiphestTaskStatus extends ManiphestConstants {
           'claim' => 'optional bool',
           'locked' => 'optional bool|string',
           'mfa' => 'optional bool',
+          'mood' => 'optional string',
         ));
+
+      $mood = idx($value, 'mood');
+      if ($mood !== null && !PhabricatorUserMood::isValidMood($mood)) {
+        throw new Exception(
+          pht(
+            'Task status ("%s") has unrecognized value for "mood" '.
+            'configuration ("%s"). Supported values are: %s.',
+            $key,
+            $mood,
+            implode(', ', array_keys(PhabricatorUserMood::getMoods()))));
+      }
     }
 
     // Supported values are "comments" or "edits". For backward compatibility,

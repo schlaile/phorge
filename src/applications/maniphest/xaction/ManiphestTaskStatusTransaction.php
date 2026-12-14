@@ -25,6 +25,19 @@ final class ManiphestTaskStatusTransaction
     return 130;
   }
 
+  /**
+   * Closing a task shows the author's mood picture for the new status in
+   * mail (see ManiphestTaskStatus::getStatusMood()).
+   */
+  public function getMailMood() {
+    $old = $this->getOldValue();
+    $new = $this->getNewValue();
+    if ($old === null || ManiphestTaskStatus::isClosedStatus($old)) {
+      return null;
+    }
+    return ManiphestTaskStatus::getStatusMood($new);
+  }
+
   public function getActionName() {
     $old = $this->getOldValue();
     $new = $this->getNewValue();

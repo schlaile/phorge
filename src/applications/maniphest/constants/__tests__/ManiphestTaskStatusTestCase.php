@@ -55,6 +55,13 @@ final class ManiphestTaskStatusTestCase extends PhabricatorTestCase {
     );
     $this->assertConfigValid(true, pht('Minimal Valid Config'), $valid);
 
+    // A known mood is fine, an unknown one raises.
+    $mood = $valid;
+    $mood['closed']['mood'] = 'happy';
+    $this->assertConfigValid(true, pht('Known Mood'), $mood);
+    $mood['closed']['mood'] = 'gleeful';
+    $this->assertConfigValid(false, pht('Unknown Mood'), $mood);
+
     // We should raise on a bad key.
     $bad_key = $valid;
     $bad_key['!'] = array('name' => pht('Exclaim'));

@@ -13,6 +13,11 @@ final class ManiphestTaskMergedIntoTransaction
     $this->updateStatus($object, ManiphestTaskStatus::getDuplicateStatus());
   }
 
+  public function getMailMood() {
+    return ManiphestTaskStatus::getStatusMood(
+      ManiphestTaskStatus::getDuplicateStatus());
+  }
+
   public function getActionName() {
     return pht('Merged');
   }
