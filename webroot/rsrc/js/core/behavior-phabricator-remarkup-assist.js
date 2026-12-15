@@ -12,6 +12,7 @@
  *           phuix-autocomplete
  *           javelin-mask
  *           javelin-behavior-phorge-remarkup-assist-manager
+ *           phabricator-remarkup-table-editor
  * @provides javelin-behavior-phabricator-remarkup-assist
  */
 
@@ -232,8 +233,7 @@ JX.behavior('phabricator-remarkup-assist', function(config) {
         update(area, ((r.start === 0) ? '' : '\n\n'), sel, '\n\n');
         break;
       case 'fa-table':
-        var table_prefix = (r.start === 0 ? '' : '\n\n');
-        update(area, table_prefix + '| ', sel || pht('data'), ' |');
+        open_table_editor();
         break;
       case 'fa-cloud-upload':
         // Deactivate full-screen to avoid popup visibility problems.
@@ -376,6 +376,67 @@ JX.behavior('phabricator-remarkup-assist', function(config) {
     new JX.Workflow('/transactions/remarkuppreview/', data)
       .setHandler(onupdate)
       .start();
+  }
+
+  // When the cursor is in a table, the table button edits that table in a
+  // grid instead of inserting a new one; highlight it so this is visible.
+  var table_button = null;
+  var table_context = false;
+  var table_editor = null;
+
+  var assist_buttons = JX.DOM.scry(root, 'a', 'remarkup-assist');
+  for (var ii = 0; ii < assist_buttons.length; ii++) {
+    var button_data = JX.Stratcom.getData(assist_buttons[ii]);
+    if (button_data.action == 'fa-table') {
+      table_button = assist_buttons[ii];
+    }
+  }
+
+  function update_table_context() {
+    if (!table_button) {
+      return;
+    }
+
+    var range = JX.TextAreaUtils.getSelectionRange(area);
+    var in_table = JX.RemarkupTableEditor.isTableLine(area.value, range.start);
+    if (in_table === table_context) {
+      return;
+    }
+    table_context = in_table;
+
+    JX.DOM.alterClass(
+      table_button,
+      'remarkup-assist-table-context',
+      in_table);
+
+    var tip = in_table ? pht('Edit Table') : pht('Table');
+    JX.Stratcom.getData(table_button).tip = tip;
+    var aural = JX.DOM.scry(table_button, 'span');
+    if (aural.length) {
+      JX.DOM.setContent(aural[0], tip);
+    }
+  }
+
+  function open_table_editor() {
+    if (table_editor) {
+      return;
+    }
+
+    table_editor = new JX.RemarkupTableEditor(area, pht);
+    table_editor.listen('close', function() {
+      table_editor = null;
+      update_table_context();
+    });
+    table_editor.open();
+  }
+
+  if (table_button) {
+    JX.DOM.listen(
+      area,
+      ['keyup', 'mouseup', 'focus'],
+      null,
+      update_table_context);
+    update_table_context();
   }
 
   JX.DOM.listen(

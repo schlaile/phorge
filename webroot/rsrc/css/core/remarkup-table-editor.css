@@ -1,0 +1,122 @@
+/**
+ * @provides phabricator-remarkup-table-editor-css
+ */
+
+.remarkup-assist-button.remarkup-assist-table-context {
+  background: {$lightblue};
+}
+
+.remarkup-assist-button.remarkup-assist-table-context .phui-icon-view {
+  color: {$blue};
+}
+
+.remarkup-table-editor-toolbar {
+  margin-bottom: 8px;
+  line-height: 30px;
+}
+
+.remarkup-table-editor-toolbar button.remarkup-table-editor-button {
+  padding: 0 8px;
+  height: 26px;
+  line-height: 24px;
+  margin: 0 4px 4px 0;
+  font-weight: normal;
+}
+
+.remarkup-table-editor-button .phui-icon-view {
+  font-size: 12px;
+}
+
+.remarkup-table-editor-label {
+  margin-left: 5px;
+}
+
+.remarkup-table-editor-group {
+  margin-right: 6px;
+  color: {$darkbluetext};
+  font-weight: bold;
+}
+
+.remarkup-table-editor-separator {
+  display: inline-block;
+  width: 0;
+  height: 18px;
+  margin: 0 8px 0 4px;
+  vertical-align: middle;
+  border-right: 1px solid {$lightgreyborder};
+}
+
+.remarkup-table-editor-header-toggle {
+  white-space: nowrap;
+  color: {$darkbluetext};
+}
+
+.remarkup-table-editor-grid {
+  overflow: auto;
+  max-height: 60vh;
+  border: 1px solid {$lightblueborder};
+  background: {$lightbluebackground};
+}
+
+.remarkup-table-editor-table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+.remarkup-table-editor-table td {
+  padding: 0;
+  border: 1px solid {$thinblueborder};
+}
+
+.aphront-dialog-view input.remarkup-table-editor-cell {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 6px;
+  background: {$page.content};
+}
+
+.aphront-dialog-view input.remarkup-table-editor-cell:focus {
+  outline: 2px solid {$sky};
+  outline-offset: -2px;
+  position: relative;
+}
+
+.remarkup-table-editor-header td {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.aphront-dialog-view .remarkup-table-editor-header
+  input.remarkup-table-editor-cell {
+  font-weight: bold;
+  background: {$bluebackground};
+}
+
+.remarkup-table-editor-notice {
+  display: none;
+  margin-top: 8px;
+  padding: 6px 8px;
+  color: {$darkbluetext};
+  background: {$lightyellow};
+  border: 1px solid {$yellow};
+}
+
+.remarkup-table-editor-notice-visible {
+  display: block;
+}
+
+.remarkup-table-editor-hint {
+  margin-top: 8px;
+  color: {$lightgreytext};
+  font-size: {$smallerfontsize};
+}
+
+.device-phone .remarkup-table-editor-label {
+  display: none;
+}
