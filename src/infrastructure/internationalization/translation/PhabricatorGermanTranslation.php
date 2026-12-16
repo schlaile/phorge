@@ -2,7 +2,7 @@
 
 /**
  * Generated from phorge-patches/translation/de/work/phorge-de-work.po
- * Generated at 2026-12-15 15:45:41 UTC
+ * Generated at 2026-12-16 09:47:30 UTC
  *
  * This file is machine-generated. Edit the PO source instead.
  */
@@ -742,6 +742,7 @@ Kopiere nach Abschluss der Konfiguration die **Client ID** und das **Client Secr
       '%s foisted %s upon %s.' => '%s hat %s auf %s abgewälzt.',
       '%s from %s' => '%s von %s',
       '%s got test event at %d' => '%s hat um %d ein Testereignis erhalten',
+      '%s h' => '%s h',
       '%s has already been awarded this badge.' => '%s wurde diese Trophäe bereits verliehen.',
       '%s has already succeeded, and will not be repeated. Use "--repeat" to repeat successful tasks.' => '%s war bereits erfolgreich und wird nicht wiederholt. Verwende "--repeat", um erfolgreiche Aufgaben zu wiederholen.',
       '%s has already succeeded, and will not be retried. Use "--repeat" to repeat successful tasks.' => '%s war bereits erfolgreich und wird nicht erneut versucht. Verwende "--repeat", um erfolgreiche Aufgaben zu wiederholen.',
@@ -3179,6 +3180,11 @@ The keys you can provide in a specification are:
   - `locked` //Optional string.// Lock tasks in this status. Specify "comments"
     to lock comments (users who can edit the task may override this lock).
     Specify "edits" to prevent anyone except the task owner from making edits.
+  - `mood` //Optional string.// Mood of the author when closing a task with
+    this status (one of the mood pictures users can upload, like "happy" or
+    "grumpy"); mail then shows the author\'s picture for it. Without it, the
+    default closed status is "happy", duplicates "facepalm", "wontfix"
+    "discarding", "invalid" "surprised" and "spite" "angry".
   - `mfa` //Optional bool.// Require all edits to this task to be signed with
     multi-factor authentication.
 
@@ -3256,6 +3262,12 @@ Folgende Schlüssel kannst Du in einer Spezifikation angeben:
     "comments" an, um Kommentare zu sperren (Benutzer, die die Aufgabe
     bearbeiten dürfen, können diese Sperre übergehen). Gib "edits" an, um
     Bearbeitungen durch alle außer dem Eigentümer der Aufgabe zu verhindern.
+  - `mood` //Optionaler String.// Stimmung des Autors, wenn eine Aufgabe mit
+    diesem Status geschlossen wird (eines der Stimmungsbilder, die Benutzer
+    hochladen können, etwa "happy" oder "grumpy"); die Mail zeigt dann das
+    passende Bild des Autors. Ohne Angabe gilt für den Standard-Schließstatus
+    "happy", für Duplikate "facepalm", für "wontfix" "discarding", für
+    "invalid" "surprised" und für "spite" "angry".
   - `mfa` //Optionaler Bool.// Verlangt, dass alle Bearbeitungen dieser Aufgabe
     mit Multi-Faktor-Authentifizierung signiert werden.
 
@@ -3385,6 +3397,7 @@ Ein Beispiel für eine gültige Konfiguration findest Du in der Standardkonfigur
       'An event\'s start and end date and cancellation status changes.' => 'Beginn, Ende oder Absagestatus eines Termins ändern sich.',
       'An exception occurred executing Herald rule %s: "%s" Review the Herald transcripts and correct or disable the problematic rule.' => 'Beim Ausführen von Herald-Regel %s ist eine Ausnahme aufgetreten: "%s" Die Herald-Ablaufprotokolle prüfen und die fehlerhafte Regel korrigieren oder deaktivieren.',
       'An exception occurred executing Herald rule %s: Unknown action: "%s". Review the Herald transcripts and correct or disable the problematic rule.' => 'Beim Ausführen von Herald-Regel %s ist eine Ausnahme aufgetreten: Unbekannte Aktion: "%s". Die Herald-Ablaufprotokolle prüfen und die fehlerhafte Regel korrigieren oder deaktivieren.',
+      'An inline attachment needs a content ID.' => 'Ein eingebetteter Anhang braucht eine Content-ID.',
       'An integer.' => 'Eine ganze Zahl.',
       'An interface inherits the policies of the device it belongs to.' => 'Eine Schnittstelle erbt die Richtlinien des Geräts, zu dem sie gehört.',
       'An object name is required.' => 'Benötige einen Objektnamen.',
@@ -7074,6 +7087,8 @@ Inhaltsausnahme: %s',
       'End' => 'Ende',
       'End Date' => 'Enddatum',
       'End Date (Future to Past)' => 'Enddatum (Zukunft bis Vergangenheit)',
+      'End Date (Newest First)' => 'Enddatum (neueste zuerst)',
+      'End Date (Oldest First)' => 'Enddatum (älteste zuerst)',
       'End Date (Past to Future)' => 'Enddatum (Vergangenheit bis Zukunft)',
       'End date and time of the event.' => 'Enddatum und -uhrzeit des Ereignisses.',
       'End date is invalid.' => 'Das Enddatum ist ungültig.',
@@ -7129,6 +7144,8 @@ Für ausführlichere Ausgaben können manuelle Builds auch über die Kommandozei
       'Epoch timestamp when the object was created.' => 'Epoch-Zeitstempel, wann das Objekt erstellt wurde.',
       'Epoch timestamp when the object was last updated.' => 'Epoch-Zeitstempel, wann das Objekt zuletzt aktualisiert wurde.',
       'Epoch timestamp when the task was closed.' => 'Zeitstempel des Aufgabenabschlusses.',
+      'Epoch timestamp when tracking ended, or null if it is still running.' => 'Epoch-Zeitstempel, zu dem die Erfassung endete, oder null, wenn sie noch läuft.',
+      'Epoch timestamp when tracking started.' => 'Epoch-Zeitstempel, zu dem die Erfassung begann.',
       'Epoch timestamp, as an integer.' => 'Epoch-Zeitstempel als Ganzzahl.',
       'Epoch timestamp.' => 'Epoch-Zeitstempel.',
       'Error' => 'Fehler',
@@ -7699,6 +7716,10 @@ Tabelle zeigt, wie Werte für jeden Feldtyp formatiert werden.',
       'Find revisions with specific reviewers.' => 'Versionen mit bestimmten Reviewern finden.',
       'Find services by type.' => 'Dienste nach Typ suchen.',
       'Find stuff in big piles.' => 'Krempel in großen Datenhalden finden.',
+      'Find time blocks which started at or after this time.' => 'Zeitblöcke finden, die zu oder nach diesem Zeitpunkt begonnen haben.',
+      'Find time blocks which started at or before this time.' => 'Zeitblöcke finden, die zu oder vor diesem Zeitpunkt begonnen haben.',
+      'Find time tracked by these users.' => 'Zeit finden, die diese Benutzer erfasst haben.',
+      'Find time tracked on these objects.' => 'Zeit finden, die auf diesen Objekten erfasst wurde.',
       'Find user accounts created after a given time.' => 'Benutzerkonten finden, die nach einem bestimmten Zeitpunkt erstellt wurden.',
       'Find user accounts created before a given time.' => 'Benutzerkonten finden, die vor einem bestimmten Zeitpunkt erstellt wurden.',
       'Find users by exact username.' => 'Benutzer nach exaktem Benutzernamen finden.',
@@ -9952,6 +9973,7 @@ Nach einer Änderung dieses Werts musst Du die Dämonen neu starten. Die meisten
       'Monospaced Font' => 'Monospace-Schrift',
       'Monospaced Textareas' => 'Monospace-Textfelder',
       'Monospaced font value "%s" is unsafe. You may only enter letters, numbers, spaces, commas, periods, hyphens, forward slashes, and double quotes' => 'Der Monospace-Schriftwert „%s" ist nicht zulässig. Erlaubt sind nur Buchstaben, Ziffern, Leerzeichen, Kommas, Punkte, Bindestriche, Schrägstriche und Anführungszeichen.',
+      'Month' => 'Monat',
       'Month View' => 'Monatskalender',
       'Month is out of query range' => 'Der Monat liegt außerhalb des Abfragebereichs',
       'Monthly' => 'Monatlich',
@@ -10903,6 +10925,7 @@ Wenn Updates stets eine erneute Überprüfung erfordern sollen, kannst Du die "K
       'Not supported.' => 'Nicht unterstützt.',
       'Not touching active task queue leases.' => 'Aktive Aufgabenwarteschlangenleasing wird nicht berührt.',
       'Note' => 'Notiz',
+      'Note attached to the time block.' => 'Notiz zum Zeitblock.',
       'Note that the default format is subject to change in the future, so if you rely on the log\'s format, specify it explicitly.' => 'Beachte, dass sich das Standardformat künftig ändern kann. Wenn Du Dich auf das Protokollformat verlässt, gib es explizit an.',
       'Note:' => 'Hinweis:',
       'Note: Changing your primary email address will invalidate any outstanding password reset links.' => 'Hinweis: Das Ändern der primären E-Mail-Adresse macht alle offenen Links zum Zurücksetzen des Passworts ungültig.',
@@ -11052,6 +11075,7 @@ Dieses Repository ("%s") ist mit einem maximalen Dateigrößenlimit konfiguriert
       'Object rules inherit the edit policies of their objects.' => 'Objektregeln erben die Bearbeitungsrichtlinien ihrer Objekte.',
       'Object rules notify anyone about events. They are bound to an object (like a repository) and can only act on that object. You must be able to edit an object to create object rules for it. Other users who can edit the object can edit its rules.' => 'Objektregeln benachrichtigen jeden über Ereignisse. Sie sind an ein Objekt (z.B. ein Repository) gebunden und können nur auf dieses Objekt wirken. Um Objektregeln für ein Objekt erstellen zu können, muss es bearbeitbar sein. Andere Benutzer, die das Objekt bearbeiten können, können auch dessen Regeln bearbeiten.',
       'Object state prevented rule evaluation.' => 'Objektzustand hat die Regelauswertung verhindert.',
+      'Object the time was tracked on, if any.' => 'Objekt, auf dem die Zeit erfasst wurde, falls vorhanden.',
       'Object to show transactions for.' => 'Objekt, dessen Transaktionen angezeigt werden sollen.',
       'Object types to reindex, like "task", "commit" or "revision".' => 'Objekttypen zum Neuindizieren, etwa „task“, „commit“ oder „revision“.',
       'Object view policy can not be unlocked because this object does not have a mutable view policy.' => 'Die Ansichtsrichtlinie des Objekts kann nicht entsperrt werden, weil dieses Objekt keine änderbare Ansichtsrichtlinie hat.',
@@ -11603,6 +11627,7 @@ Um diese Option zu deaktivieren, setze: %s',
       'Pass true to find only mailing lists, or false to omit mailing lists.' => 'True übergeben, um nur Mailing-Listen zu finden, oder false, um sie auszulassen.',
       'Pass true to find only milestones, or false to omit milestones.' => 'true übergeben, um nur Meilensteine zu finden; false, um Meilensteine auszublenden.',
       'Pass true to find only root projects, or false to omit root projects.' => 'true übergeben, um nur Hauptprojekte zu finden; false, um Hauptprojekte auszublenden.',
+      'Pass true to find only time blocks which have ended, or false to find only time blocks which are still running.' => 'True übergeben, um nur beendete Zeitblöcke zu finden, oder false, um nur noch laufende Zeitblöcke zu finden.',
       'Pass true to find only users awaiting administrative approval, or false to omit these users.' => 'True übergeben, um nur Benutzer zu finden, die auf administrative Freigabe warten, oder false, um sie auszulassen.',
       'Pass true to find only users who are enrolled in MFA, or false to omit these users.' => 'True übergeben, um nur Benutzer zu finden, die sich bei MFA angemeldet haben, oder false, um sie auszulassen.',
       'Passed' => 'Bestanden',
@@ -12498,6 +12523,7 @@ Versionsregeln können E-Mails senden, Versionen markieren, Reviewer hinzufügen
       'Read information about task priorities.' => 'Informationen zu Aufgabenprioritäten lesen.',
       'Read information about task statuses.' => 'Informationen zu Aufgabenstatus lesen.',
       'Read information about tasks.' => 'Informationen zu Aufgaben lesen.',
+      'Read information about tracked time.' => 'Informationen zur erfassten Zeit lesen.',
       'Read information about users.' => 'Informationen über Benutzer lesen.',
       'Read information about versions.' => 'Informationen über Versionen lesen.',
       'Read information about workboard columns.' => 'Informationen über Arbeitsflächen-Spalten lesen.',
@@ -13696,6 +13722,7 @@ Temporäre Tokens werden in Passwort-Zurücksetzungs-E-Mails, Willkommens-E-Mail
       'SearchFields "%s" (of class "%s") and "%s" (of class "%s") both define the same Conduit key ("%s"). Keys must be unique.' => 'Die SearchFields „%s" (der Klasse „%s") und „%s" (der Klasse „%s") definieren beide denselben Conduit-Schlüssel („%s"). Schlüssel müssen eindeutig sein.',
       'Second regular expression is invalid!' => 'Zweiter regulärer Ausdruck ist ungültig!',
       'Seconds' => 'Sekunden',
+      'Seconds spent on the object, excluding time where work on another object interrupted this block. Running blocks are counted up to now.' => 'Sekunden, die auf das Objekt entfielen, ohne die Zeit, in der Arbeit an einem anderen Objekt diesen Block unterbrochen hat. Laufende Blöcke zählen bis jetzt.',
       'Secret key for Amazon EC2.' => 'Geheimschlüssel für Amazon EC2.',
       'Secret key for Amazon S3.' => 'Geheimschlüssel für Amazon S3.',
       'Security' => 'Sicherheit',
@@ -14072,6 +14099,7 @@ auszuwählen.
       'Show Only Disabled Rules' => 'Zeige nur inaktive Regeln',
       'Show Only Edit Forms' => 'Nur Bearbeitungsformulare anzeigen',
       'Show Only Enabled Rules' => 'Zeige nur aktive Regeln',
+      'Show Only Ended' => 'Nur beendete anzeigen',
       'Show Only Inactive Rules' => 'Nur inaktive Regeln anzeigen',
       'Show Only Inactive Triggers' => 'Nur inaktive Auslöser anzeigen',
       'Show Only Mailing Lists' => 'Nur Mailing-Listen anzeigen',
@@ -14080,6 +14108,7 @@ auszuwählen.
       'Show Only Milestones' => 'Nur Meilensteine anzeigen',
       'Show Only Permanent Commits' => 'Nur dauerhafte Commits anzeigen',
       'Show Only Root Projects' => 'Nur Hauptprojekte anzeigen',
+      'Show Only Running' => 'Nur laufende anzeigen',
       'Show Only Tasks With Open Parents' => 'Nur Aufgaben mit offenen übergeordneten Aufgaben zeigen',
       'Show Only Tasks With Open Subtasks' => 'Nur Aufgaben mit offenen Unteraufgaben zeigen',
       'Show Only Tasks Without Open Parents' => 'Nur Aufgaben ohne offene übergeordnete Aufgaben zeigen',
@@ -14527,6 +14556,8 @@ Zu reparsende Commit(s): %s',
       'Standard Library' => 'Standardbibliothek',
       'Star Ship' => 'Sternenschiff',
       'Start' => 'Anfang',
+      'Start Date (Newest First)' => 'Startdatum (neueste zuerst)',
+      'Start Date (Oldest First)' => 'Startdatum (älteste zuerst)',
       'Start Test' => 'Test starten',
       'Start Time' => 'Anfangszeit',
       'Start Timer' => 'Uhr starten',
@@ -14909,6 +14940,7 @@ Nachdem Du Pygments installiert und aktiviert hast, sollte neu erzeugter Quellco
       'Task priority value ("%s") is not a valid task priority. Valid priorities are: %s.' => 'Der Aufgabenprioritätswert ("%s") ist keine gültige Aufgabenpriorität. Gültige Prioritäten sind: %s.',
       'Task queue is empty.' => 'Aufgabenwarteschlange ist leer.',
       'Task status ("%s") has unrecognized value for "locked" configuration ("%s"). Supported values are: "%s", "%s".' => 'Aufgabenstatus ("%s") hat einen unbekannten Wert für die "locked"-Konfiguration ("%s"). Unterstützte Werte sind: "%s", "%s".',
+      'Task status ("%s") has unrecognized value for "mood" configuration ("%s"). Supported values are: %s.' => 'Aufgabenstatus ("%s") hat einen unbekannten Wert für die "mood"-Konfiguration ("%s"). Unterstützte Werte sind: %s.',
       'Task status value ("%s") is not a valid task status. Valid statues are: %s.' => 'Der Aufgabenstatuswert ("%s") ist kein gültiger Aufgabenstatus. Gültige Statuswerte sind: %s.',
       'Task title cannot exceed %d characters.' => 'Der Aufgabentitel darf %d Zeichen nicht überschreiten.',
       'Task to make this a subtask of.' => 'Übergeordnete Aufgabe (diese wird zur Unteraufgabe).',
@@ -17421,6 +17453,7 @@ Wenn das Ausführen des Builds eine Nebenwirkung wie das Deployen von Code hat, 
       'Transaction type \'%s\' is missing an internal apply implementation!' => 'Transaktionstyp „%s" hat keine interne Implementierung!',
       'Transaction value when deleting Almanac properties must be a list of property names.' => 'Der Transaktionswert beim Löschen von Almanac-Eigenschaften muss eine Liste von Eigenschaftsnamen sein.',
       'Transaction value when setting Almanac properties must be a map with property names as keys.' => 'Der Transaktionswert beim Setzen von Almanac-Eigenschaften muss eine Zuordnung mit Eigenschaftsnamen als Schlüsseln sein.',
+      'Transaction with key "%s" has invalid mood "%s". Valid moods are: %s.' => 'Die Transaktion mit dem Schlüssel "%s" hat die ungültige Stimmung "%s". Gültige Stimmungen sind: %s.',
       'Transaction with key "%s" has invalid type "%s". This type is not recognized. Valid types are: %s.' => 'Die Transaktion mit dem Schlüssel "%s" hat den ungültigen Typ "%s". Dieser Typ wird nicht erkannt. Gültige Typen sind: %s.',
       'Transactions' => 'Transaktionen',
       'Transactions are visible to users that can see the object which was acted upon. Some transactions - in particular, comments - are editable by the transaction author.' => 'Transaktionen sind für Benutzer sichtbar, die das betreffende Objekt sehen können. Einige Transaktionen – insbesondere Kommentare – können vom Autor der Transaktion bearbeitet werden.',
@@ -18102,7 +18135,6 @@ Wenn Du sicher bist, dass eine aktuelle Version von "%s" installiert ist und kor
       'Unknown mode \'%s\', should be \'r\' or \'w\'.' => 'Unbekannter Modus \'%s\', sollte \'r\' oder \'w\' sein.',
       'Unknown option "%s" in: %s' => 'Unbekannte Option "%s" in: %s',
       'Unknown order "%s"!' => 'Unbekannte Sortierung "%s"!',
-      'Unknown order "%s".' => 'Unbekannte Sortierung "%s".',
       'Unknown output format `%s`' => 'Unbekanntes Ausgabeformat `%s`',
       'Unknown parser state "%s".\\n' => 'Unbekannter Parserzustand "%s".\\n',
       'Unknown part type \'%s\'!' => 'Unbekannter Teiltyp \'%s\'!',
@@ -18532,6 +18564,7 @@ Diese vordefinierten Sortierungen sind verfügbar:',
       'User to notify.' => 'Zu benachrichtigender Benutzer.',
       'User who closed the task, if the task is closed.' => 'Benutzer, der die Aufgabe abgeschlossen hat, sofern sie abgeschlossen ist.',
       'User who is responsible for the task.' => 'Benutzer, der für die Aufgabe verantwortlich ist.',
+      'User who tracked the time.' => 'Benutzer, der die Zeit erfasst hat.',
       'User with PHID %s not found.' => 'Benutzer mit PHID %s nicht gefunden.',
       'User\'s Projects: %s' => 'Projekte von %s',
       'User\'s Projects: Invalid User' => 'Projekte: ungültiger Benutzer',
@@ -18754,6 +18787,7 @@ Um den Neustart eines Builds zu verhindern, kann der erlaubte Zeitpunkt durch An
       'View Sync Logs' => 'Sync-Logs ansehen',
       'View Task' => 'Aufgabe zeigen',
       'View Tasks as Query' => 'Aufgaben als Suche anzeigen',
+      'View Time Log' => 'Zeitprotokoll anzeigen',
       'View Transforms' => 'Umgerechnete Dateien zeigen',
       'View Trigger' => 'Auslöser anzeigen',
       'View URI for the buildable.' => 'Ansichts-URI für den Build-Kandidaten.',
@@ -20987,7 +21021,6 @@ Deaktiviere diese Einstellung, um fortzufahren.',
       'daemon executor' => 'Daemon-Ausführer',
       'daemon overseer' => 'Daemon-Überwacher',
       'dangerous change' => 'gefährliche Änderung',
-      'data' => 'Daten',
       'documentation generator' => 'Dokumentationsgenerator',
       'does not contain' => 'enthält nicht',
       'does not exist' => 'existiert nicht',
