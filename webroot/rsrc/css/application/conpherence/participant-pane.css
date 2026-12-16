@@ -101,6 +101,50 @@
   color: {$blacktext};
 }
 
+/****** Panels of applications (ConpherenceParticipantPanelExtension) ********/
+
+.conpherence-participant-pane .conpherence-participant-panel {
+  margin-top: 12px;
+  border-top: 1px solid {$thinblueborder};
+}
+
+.conpherence-participant-panel .panel-entry {
+  padding: 4px 8px 4px 12px;
+  overflow: hidden;
+}
+
+.conpherence-participant-panel .panel-entry .pic {
+  float: left;
+  width: 30px;
+}
+
+.conpherence-participant-panel .panel-entry .pic img {
+  height: 24px;
+  width: 24px;
+  border-radius: 3px;
+}
+
+.conpherence-participant-panel .panel-entry .panel-entry-body {
+  margin-left: 30px;
+}
+
+.conpherence-participant-panel .panel-entry .panel-entry-title {
+  line-height: 22px;
+  font-weight: bold;
+}
+
+.conpherence-participant-panel .panel-entry .panel-entry-details {
+  color: {$lightgreytext};
+  font-size: {$smallerfontsize};
+  line-height: 16px;
+}
+
+.conpherence-participant-panel .panel-empty {
+  padding: 4px 8px 4px 12px;
+  color: {$lightgreytext};
+  font-style: italic;
+}
+
 /****** Hide Widgets **********************************************************/
 
 .hide-widgets .conpherence-participant-pane {
