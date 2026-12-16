@@ -139,6 +139,21 @@
   line-height: 16px;
 }
 
+.conpherence-participant-panel .panel-group + .panel-group {
+  margin-top: 6px;
+}
+
+.conpherence-participant-panel .panel-group-title {
+  padding: 4px 8px 2px 12px;
+  color: {$darkbluetext};
+  font-size: {$smallerfontsize};
+  font-weight: bold;
+}
+
+.conpherence-participant-panel .panel-group .panel-entry {
+  padding-left: 20px;
+}
+
 .conpherence-participant-panel .panel-empty {
   padding: 4px 8px 4px 12px;
   color: {$lightgreytext};

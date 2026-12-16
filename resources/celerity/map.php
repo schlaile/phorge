@@ -7,7 +7,7 @@
  */
 return array(
   'names' => array(
-    'conpherence.pkg.css' => '8eba05f9',
+    'conpherence.pkg.css' => '174cf6fa',
     'conpherence.pkg.js' => 'b9c54e6f',
     'core.pkg.css' => 'a6e66f91',
     'core.pkg.js' => '0de90e1a',
@@ -52,7 +52,7 @@ return array(
     'rsrc/css/application/conpherence/menu.css' => '4de921e1',
     'rsrc/css/application/conpherence/message-pane.css' => '657c0ad1',
     'rsrc/css/application/conpherence/notification.css' => '85c48def',
-    'rsrc/css/application/conpherence/participant-pane.css' => 'd38acbd5',
+    'rsrc/css/application/conpherence/participant-pane.css' => 'e750d3dc',
     'rsrc/css/application/conpherence/transaction.css' => '3a3f5e7e',
     'rsrc/css/application/contentsource/content-source-view.css' => 'cdf0d579',
     'rsrc/css/application/countdown/timer.css' => '0aaf8a98',
@@ -487,7 +487,7 @@ return array(
     'conpherence-menu-css' => '4de921e1',
     'conpherence-message-pane-css' => '657c0ad1',
     'conpherence-notification-css' => '85c48def',
-    'conpherence-participant-pane-css' => 'd38acbd5',
+    'conpherence-participant-pane-css' => 'e750d3dc',
     'conpherence-thread-manager' => '3b255926',
     'conpherence-transaction-css' => '3a3f5e7e',
     'd3' => '5a9c33af',
