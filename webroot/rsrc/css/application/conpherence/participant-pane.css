@@ -148,6 +148,13 @@
   color: {$darkbluetext};
   font-size: {$smallerfontsize};
   font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conpherence-participant-panel .panel-group-title .panel-group-subtitle {
+  font-weight: normal;
 }
 
 .conpherence-participant-panel .panel-group .panel-entry {
