@@ -108,6 +108,9 @@ final class ConpherenceParticipantView extends AphrontView {
       array(
         $header,
         $body,
+        ConpherenceParticipantPanelExtension::renderPanels(
+          $viewer,
+          $conpherence),
       ));
 
     return $content;
