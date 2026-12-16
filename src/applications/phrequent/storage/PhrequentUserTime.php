@@ -1,7 +1,9 @@
 <?php
 
 final class PhrequentUserTime extends PhrequentDAO
-  implements PhabricatorPolicyInterface {
+  implements
+    PhabricatorPolicyInterface,
+    PhabricatorConduitResultInterface {
 
   protected $userPHID;
   protected $objectPHID;
@@ -61,6 +63,20 @@ final class PhrequentUserTime extends PhrequentDAO
     return $this->assertAttached($this->preemptingEvents);
   }
 
+  /**
+   * Time spent on the tracked object during this block, in seconds.
+   *
+   * Requires preempting events: time where work on another object
+   * interrupted this block is not counted.
+   *
+   * @param int $now Epoch used as the end of blocks which are still running.
+   * @return int
+   */
+  public function getTimeSpent($now) {
+    $block = new PhrequentTimeBlock(array($this));
+    return (int)$block->getTimeSpentOnObject($this->getObjectPHID(), $now);
+  }
+
   public function isPreempted() {
     if ($this->getDateEnded() !== null) {
       return false;
@@ -72,6 +88,66 @@ final class PhrequentUserTime extends PhrequentDAO
       }
     }
     return false;
+  }
+
+
+/* -(  PhabricatorConduitResultInterface  )---------------------------------- */
+
+
+  public function getFieldSpecificationsForConduit() {
+    return array(
+      id(new PhabricatorConduitSearchFieldSpecification())
+        ->setKey('userPHID')
+        ->setType('phid')
+        ->setDescription(pht('User who tracked the time.')),
+      id(new PhabricatorConduitSearchFieldSpecification())
+        ->setKey('objectPHID')
+        ->setType('phid?')
+        ->setDescription(pht('Object the time was tracked on, if any.')),
+      id(new PhabricatorConduitSearchFieldSpecification())
+        ->setKey('note')
+        ->setType('string?')
+        ->setDescription(pht('Note attached to the time block.')),
+      id(new PhabricatorConduitSearchFieldSpecification())
+        ->setKey('dateStarted')
+        ->setType('int')
+        ->setDescription(pht('Epoch timestamp when tracking started.')),
+      id(new PhabricatorConduitSearchFieldSpecification())
+        ->setKey('dateEnded')
+        ->setType('int?')
+        ->setDescription(
+          pht(
+            'Epoch timestamp when tracking ended, or null if it is still '.
+            'running.')),
+      id(new PhabricatorConduitSearchFieldSpecification())
+        ->setKey('duration')
+        ->setType('int')
+        ->setDescription(
+          pht(
+            'Seconds spent on the object, excluding time where work on '.
+            'another object interrupted this block. Running blocks are '.
+            'counted up to now.')),
+    );
+  }
+
+  public function getFieldValuesForConduit() {
+    $date_ended = $this->getDateEnded();
+    if ($date_ended !== null) {
+      $date_ended = (int)$date_ended;
+    }
+
+    return array(
+      'userPHID' => $this->getUserPHID(),
+      'objectPHID' => $this->getObjectPHID(),
+      'note' => $this->getNote(),
+      'dateStarted' => (int)$this->getDateStarted(),
+      'dateEnded' => $date_ended,
+      'duration' => $this->getTimeSpent(PhabricatorTime::getNow()),
+    );
+  }
+
+  public function getConduitSearchAttachments() {
+    return array();
   }
 
 }

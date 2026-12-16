@@ -21,6 +21,8 @@ final class PhrequentUserTimeQuery
   private $userPHIDs;
   private $objectPHIDs;
   private $ended = self::ENDED_ALL;
+  private $dateStartedMin;
+  private $dateStartedMax;
 
   private $needPreemptingEvents;
 
@@ -44,31 +46,46 @@ final class PhrequentUserTimeQuery
     return $this;
   }
 
-  public function setOrder($order) {
-    switch ($order) {
-      case self::ORDER_ID_ASC:
-        $this->setOrderVector(array('-id'));
-        break;
-      case self::ORDER_ID_DESC:
-        $this->setOrderVector(array('id'));
-        break;
-      case self::ORDER_STARTED_ASC:
-        $this->setOrderVector(array('-start', '-id'));
-        break;
-      case self::ORDER_STARTED_DESC:
-        $this->setOrderVector(array('start', 'id'));
-        break;
-      case self::ORDER_ENDED_ASC:
-        $this->setOrderVector(array('-end', '-id'));
-        break;
-      case self::ORDER_ENDED_DESC:
-        $this->setOrderVector(array('end', 'id'));
-        break;
-      default:
-        throw new Exception(pht('Unknown order "%s".', $order));
-    }
-
+  public function withDateStartedBetween($min, $max) {
+    $this->dateStartedMin = $min;
+    $this->dateStartedMax = $max;
     return $this;
+  }
+
+  public function newResultObject() {
+    return new PhrequentUserTime();
+  }
+
+  public function getBuiltinOrders() {
+    // The numeric aliases keep the legacy "ORDER_*" constants (and saved
+    // queries which stored them) working with "setOrder()".
+    $orders = array(
+      'ended' => array(
+        'vector' => array('end', 'id'),
+        'name' => pht('End Date (Newest First)'),
+        'aliases' => array((string)self::ORDER_ENDED_DESC),
+      ),
+      '-ended' => array(
+        'vector' => array('-end', '-id'),
+        'name' => pht('End Date (Oldest First)'),
+        'aliases' => array((string)self::ORDER_ENDED_ASC),
+      ),
+      'started' => array(
+        'vector' => array('start', 'id'),
+        'name' => pht('Start Date (Newest First)'),
+        'aliases' => array((string)self::ORDER_STARTED_DESC),
+      ),
+      '-started' => array(
+        'vector' => array('-start', '-id'),
+        'name' => pht('Start Date (Oldest First)'),
+        'aliases' => array((string)self::ORDER_STARTED_ASC),
+      ),
+    ) + parent::getBuiltinOrders();
+
+    $orders['newest']['aliases'][] = (string)self::ORDER_ID_DESC;
+    $orders['oldest']['aliases'][] = (string)self::ORDER_ID_ASC;
+
+    return $orders;
   }
 
   public function needPreemptingEvents($need_events) {
@@ -98,6 +115,20 @@ final class PhrequentUserTimeQuery
         $conn,
         'objectPHID IN (%Ls)',
         $this->objectPHIDs);
+    }
+
+    if ($this->dateStartedMin !== null) {
+      $where[] = qsprintf(
+        $conn,
+        'dateStarted >= %d',
+        $this->dateStartedMin);
+    }
+
+    if ($this->dateStartedMax !== null) {
+      $where[] = qsprintf(
+        $conn,
+        'dateStarted <= %d',
+        $this->dateStartedMax);
     }
 
     switch ($this->ended) {
@@ -137,10 +168,17 @@ final class PhrequentUserTimeQuery
   }
 
   protected function newPagingMapFromPartialObject($object) {
+    // Blocks which are still running have no end date. Keep it null, so
+    // paging past them works with the "null" behavior of the "end" column.
+    $end = $object->getDateEnded();
+    if ($end !== null) {
+      $end = (int)$end;
+    }
+
     return array(
       'id' => (int)$object->getID(),
       'start' => (int)$object->getDateStarted(),
-      'end' => (int)$object->getDateEnded(),
+      'end' => $end,
     );
   }
 

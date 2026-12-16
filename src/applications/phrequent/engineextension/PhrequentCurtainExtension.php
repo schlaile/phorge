@@ -78,15 +78,45 @@ final class PhrequentCurtainExtension
         $duration,
         $levels = 3);
 
-      $item->setNote($duration_display);
+      $item->setNote(
+        phutil_tag(
+          'a',
+          array(
+            'href' => $this->getTimeLogURI($object, $user_phid),
+          ),
+          $duration_display));
 
       $status_view->addItem($item);
     }
 
+    $log_link = phutil_tag(
+      'div',
+      array(
+        'class' => 'mlt',
+      ),
+      phutil_tag(
+        'a',
+        array(
+          'href' => $this->getTimeLogURI($object, null),
+        ),
+        pht('View Time Log')));
+
     return $this->newPanel()
       ->setHeaderText(pht('Time Spent'))
       ->setOrder(40000)
-      ->appendChild($status_view);
+      ->appendChild($status_view)
+      ->appendChild($log_link);
+  }
+
+  private function getTimeLogURI($object, $user_phid) {
+    $uri = id(new PhutilURI('/phrequent/'))
+      ->replaceQueryParam('objectPHIDs', $object->getPHID());
+
+    if ($user_phid !== null) {
+      $uri->replaceQueryParam('userPHIDs', $user_phid);
+    }
+
+    return (string)$uri;
   }
 
 }
