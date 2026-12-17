@@ -5888,7 +5888,6 @@ abstract class PhabricatorApplicationTransactionEditor
     $extensions = $this->getEditorExtensions();
     foreach ($extensions as $extension) {
       $extension_errors = $extension
-        ->setObject($object)
         ->validateTransactions($object, $xactions);
 
       assert_instances_of(
