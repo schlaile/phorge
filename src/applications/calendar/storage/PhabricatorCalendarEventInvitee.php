@@ -50,6 +50,10 @@ final class PhabricatorCalendarEventInvitee extends PhabricatorCalendarDAO
     return ($this->getStatus() == self::STATUS_ATTENDING);
   }
 
+  public function isInvited() {
+    return ($this->getStatus() == self::STATUS_INVITED);
+  }
+
   public function isUninvited() {
     if ($this->getStatus() == self::STATUS_UNINVITED) {
       return true;

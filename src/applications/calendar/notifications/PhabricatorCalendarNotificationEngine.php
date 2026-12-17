@@ -95,7 +95,11 @@ final class PhabricatorCalendarNotificationEngine
     foreach ($events as $key => $event) {
       $notifiable_phids = array();
       foreach ($event->getInvitees() as $invitee) {
-        if (!$invitee->isAttending()) {
+        // Remind attendees and invitees who have not answered yet: an
+        // invitation nobody accepted (for example, a follow-up an agent
+        // scheduled for someone) should still produce a reminder. Declined
+        // and uninvited users are left alone.
+        if (!$invitee->isAttending() && !$invitee->isInvited()) {
           continue;
         }
         $notifiable_phids[] = $invitee->getInviteePHID();
