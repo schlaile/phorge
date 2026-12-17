@@ -36,6 +36,12 @@ final class PhabricatorEpochEditField
       ->setAllowNull($this->getAllowNull());
   }
 
+  protected function newEditType() {
+    return id(new PhabricatorEpochEditType())
+      ->setViewer($this->getViewer())
+      ->setAllowNull($this->getAllowNull());
+  }
+
   protected function newConduitParameterType() {
     return id(new ConduitEpochParameterType())
       ->setAllowNull($this->getAllowNull());
