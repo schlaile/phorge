@@ -11,6 +11,7 @@ final class PhabricatorApplicationTransactionCommentView
   private $formID;
   private $commentID;
   private $draft;
+  private $moodPicker = false;
   private $requestURI;
   private $showPreview = true;
   private $object;
@@ -278,13 +279,19 @@ final class PhabricatorApplicationTransactionCommentView
 
     require_celerity_resource('phui-comment-form-css');
     $image_uri = $viewer->getProfileImageURI();
-    $image = javelin_tag(
-      'div',
-      array(
-        'style' => 'background-image: url('.$image_uri.')',
-        'class' => 'phui-comment-image',
-        'aural' => false,
-      ));
+    $image_attributes = array(
+      'style' => 'background-image: url('.$image_uri.')',
+      'class' => 'phui-comment-image',
+      'aural' => false,
+    );
+    $picker = $this->getMoodPicker();
+    if ($picker) {
+      $image_attributes['id'] = $picker['imageID'];
+      $image_attributes['class'] .= ' phui-comment-image-mood';
+      $image_attributes['title'] = pht('Choose Mood');
+      $image_attributes['sigil'] = 'comment-mood-toggle';
+    }
+    $image = javelin_tag('div', $image_attributes);
     $wedge = phutil_tag(
       'div',
       array(
@@ -431,6 +438,7 @@ final class PhabricatorApplicationTransactionCommentView
           'conflictKey' => $comment_action->getConflictKey(),
           'auralLabel' => pht('Remove Action: %s', $label),
           'buttonText' => $comment_action->getSubmitButtonText(),
+          'moodMap' => (object)$comment_action->getMoodMap(),
         );
 
         $type_map[$key] = $comment_action;
@@ -520,16 +528,200 @@ final class PhabricatorApplicationTransactionCommentView
         ));
     }
 
-    $form
-      ->appendChild($remarkup_control)
-      ->appendChild(
-        id(new AphrontFormSubmitControl())
-          ->addClass('phui-comment-fullwidth-control')
-          ->addClass('phui-comment-submit-control')
-          ->addSigil('submit-transactions')
-          ->setValue($this->getSubmitButtonName()));
+    $form->appendChild($remarkup_control);
+
+    $picker = $this->getMoodPicker();
+    if ($picker) {
+      $draft_mood = null;
+      if ($versioned_draft) {
+        $draft_mood = $versioned_draft->getProperty('mood');
+      }
+      if (!PhabricatorUserMood::isValidChoice($draft_mood) ||
+          ($draft_mood !== PhabricatorUserMood::NONE &&
+           empty($picker['images'][$draft_mood]))) {
+        $draft_mood = '';
+      }
+      $form->appendChild($this->renderMoodPicker($picker, $draft_mood));
+    }
+
+    $form->appendChild(
+      id(new AphrontFormSubmitControl())
+        ->addClass('phui-comment-fullwidth-control')
+        ->addClass('phui-comment-submit-control')
+        ->addSigil('submit-transactions')
+        ->setValue($this->getSubmitButtonName()));
 
     return $form;
+  }
+
+  /**
+   * The mood picker: the author chooses the picture shown for the comment
+   * in the timeline and in mail (see PhabricatorUserMood), only for users
+   * with mood pictures and only in EditEngine comment forms. Without a
+   * choice a comment action may preselect a mood (closing a task); the
+   * server then picks the same one by itself.
+   *
+   * @return map<string, wild>|null Picker state, or null without a picker.
+   */
+  private function getMoodPicker() {
+    if ($this->moodPicker !== false) {
+      return $this->moodPicker;
+    }
+    $this->moodPicker = null;
+
+    $viewer = $this->getViewer();
+    if (!$this->getEditEngine() || !$viewer->isLoggedIn()) {
+      return null;
+    }
+
+    $files = PhabricatorUserMoodImage::loadUserImageFiles(
+      $viewer,
+      $viewer->getPHID());
+    if (!$files) {
+      return null;
+    }
+
+    $images = array(
+      PhabricatorUserMood::NONE => $viewer->getProfileImageURI(),
+    );
+    $names = array(
+      PhabricatorUserMood::NONE => pht('Profile Picture'),
+    );
+    foreach ($files as $mood => $file) {
+      $images[$mood] = $file->getBestURI();
+      $names[$mood] = PhabricatorUserMood::getMoodName($mood);
+    }
+
+    $this->moodPicker = array(
+      'imageID' => celerity_generate_unique_node_id(),
+      'menuID' => celerity_generate_unique_node_id(),
+      'inputID' => celerity_generate_unique_node_id(),
+      'buttonID' => celerity_generate_unique_node_id(),
+      'images' => $images,
+      'names' => $names,
+    );
+    return $this->moodPicker;
+  }
+
+  private function renderMoodPicker(array $picker, $value) {
+    $options = array();
+    $choices = array_merge(array(''), array_keys($picker['images']));
+    foreach ($choices as $choice) {
+      if ($choice === '') {
+        $name = pht('Automatic');
+        $uri = $picker['images'][PhabricatorUserMood::NONE];
+      } else {
+        $name = $picker['names'][$choice];
+        $uri = $picker['images'][$choice];
+      }
+      $options[] = javelin_tag(
+        'a',
+        array(
+          'href' => '#',
+          'class' => 'phui-comment-mood-option',
+          'sigil' => 'comment-mood-option',
+          'meta' => array(
+            'mood' => $choice,
+          ),
+          'title' => $name,
+        ),
+        array(
+          phutil_tag(
+            'span',
+            array(
+              'class' => 'phui-comment-mood-picture',
+              'style' => 'background-image: url('.$uri.')',
+            ),
+            ''),
+          phutil_tag(
+            'span',
+            array(
+              'class' => 'phui-comment-mood-name',
+            ),
+            $name),
+        ));
+    }
+
+    $menu = phutil_tag(
+      'div',
+      array(
+        'id' => $picker['menuID'],
+        'class' => 'phui-comment-mood-menu',
+        'style' => 'display: none',
+      ),
+      array(
+        phutil_tag(
+          'div',
+          array(
+            'class' => 'phui-comment-mood-hint',
+          ),
+          pht(
+            'Picture for this comment in the timeline and in mail. '.
+            '"Automatic" follows the actions, like the status a task is '.
+            'closed with.')),
+        phutil_tag(
+          'div',
+          array(
+            'class' => 'phui-comment-mood-options',
+          ),
+          $options),
+      ));
+
+    // The picture beside the form is hidden on small screens: a button in
+    // the form opens the picker there.
+    $button = javelin_tag(
+      'a',
+      array(
+        'href' => '#',
+        'id' => $picker['buttonID'],
+        'class' => 'phui-comment-mood-button',
+        'sigil' => 'comment-mood-toggle',
+      ),
+      array(
+        phutil_tag(
+          'span',
+          array(
+            'class' => 'phui-comment-mood-picture',
+          ),
+          ''),
+        phutil_tag(
+          'span',
+          array(
+            'class' => 'phui-comment-mood-name',
+          ),
+          pht('Mood')),
+      ));
+
+    $input = phutil_tag(
+      'input',
+      array(
+        'type' => 'hidden',
+        'name' => 'editengine.mood',
+        'id' => $picker['inputID'],
+        'value' => $value,
+      ));
+
+    Javelin::initBehavior(
+      'comment-mood',
+      array(
+        'formID' => $this->getFormID(),
+        'imageID' => $picker['imageID'],
+        'menuID' => $picker['menuID'],
+        'inputID' => $picker['inputID'],
+        'buttonID' => $picker['buttonID'],
+        'images' => $picker['images'],
+        'names' => $picker['names'],
+        'none' => PhabricatorUserMood::NONE,
+        'chooseLabel' => pht('Choose Mood'),
+        'automaticLabel' => pht('Automatic'),
+      ));
+
+    return phutil_tag(
+      'div',
+      array(
+        'class' => 'phui-comment-mood-bar phui-comment-fullwidth-control',
+      ),
+      array($input, $button, $menu));
   }
 
   private function renderPreviewPanel() {

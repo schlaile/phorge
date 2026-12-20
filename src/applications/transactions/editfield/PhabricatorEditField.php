@@ -30,6 +30,7 @@ abstract class PhabricatorEditField extends Phobject {
   private $commentActionGroupKey;
   private $commentActionOrder = 1000;
   private $hasCommentActionValue;
+  private $commentActionMoodMap = array();
 
   private $isLocked;
   private $isHidden;
@@ -299,6 +300,24 @@ abstract class PhabricatorEditField extends Phobject {
     $this->hasCommentActionValue = true;
     $this->commentActionValue = $comment_action_value;
     return $this;
+  }
+
+  /**
+   * Moods the author has when the comment action takes a value, like the
+   * status a task is closed with: the mood picker of the comment form
+   * preselects them (see PhabricatorUserMood). The transaction picks the
+   * same mood by itself; this only shows it in the form.
+   *
+   * @param map<string, string> $map Comment action value => mood key.
+   * @return $this
+   */
+  public function setCommentActionMoodMap(array $map) {
+    $this->commentActionMoodMap = $map;
+    return $this;
+  }
+
+  public function getCommentActionMoodMap() {
+    return $this->commentActionMoodMap;
   }
 
   public function getCommentActionValue() {
@@ -835,7 +854,8 @@ abstract class PhabricatorEditField extends Phobject {
       ->setLabel($label)
       ->setValue($this->getValueForCommentAction($value))
       ->setOrder($this->getCommentActionOrder())
-      ->setGroupKey($this->getCommentActionGroupKey());
+      ->setGroupKey($this->getCommentActionGroupKey())
+      ->setMoodMap($this->getCommentActionMoodMap());
 
     return $action;
   }

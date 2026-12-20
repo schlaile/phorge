@@ -161,3 +161,94 @@ body.device .phui-box.phui-object-box.phui-comment-form-view {
 .device-phone .phui-comment-form-view .phui-form-view .phui-info-view {
   margin: 8px;
 }
+
+/* Mood picker (see PhabricatorUserMood). */
+
+.device-desktop .phui-comment-form-view .phui-comment-image-mood {
+  cursor: pointer;
+}
+
+.device-desktop .phui-comment-form-view .phui-comment-image-mood:hover {
+  box-shadow: 0 0 0 2px {$lightblueborder};
+}
+
+.phui-comment-form-view .phui-comment-mood-bar {
+  padding: 0 16px;
+}
+
+.phui-comment-form-view .phui-comment-mood-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: {$bluetext};
+}
+
+.device-desktop .phui-comment-form-view .phui-comment-mood-button {
+  display: none;
+}
+
+.phui-comment-mood-picture {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background-repeat: no-repeat;
+  background-size: 100%;
+}
+
+.phui-comment-mood-menu {
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 1px solid {$thinblueborder};
+  border-radius: 3px;
+  background-color: {$bluepropertybackground};
+}
+
+.phui-comment-mood-hint {
+  color: {$greytext};
+  font-size: {$smallerfontsize};
+  margin-bottom: 8px;
+}
+
+.phui-comment-mood-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.phui-comment-mood-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 72px;
+  padding: 4px;
+  border-radius: 3px;
+  color: {$darkbluetext};
+  border: 2px solid transparent;
+}
+
+.phui-comment-mood-option:hover {
+  text-decoration: none;
+  background-color: {$page.content};
+}
+
+.phui-comment-mood-option.phui-comment-mood-selected {
+  border-color: {$blue};
+  background-color: {$page.content};
+}
+
+.phui-comment-mood-option .phui-comment-mood-picture {
+  width: 50px;
+  height: 50px;
+}
+
+.phui-comment-mood-option .phui-comment-mood-name {
+  margin-top: 4px;
+  font-size: {$smallestfontsize};
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  white-space: nowrap;
+}

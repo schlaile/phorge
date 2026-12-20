@@ -66,6 +66,44 @@ final class PhabricatorUserMoodImage extends PhabricatorUserDAO {
   }
 
   /**
+   * All mood pictures of one user, in the order of PhabricatorUserMood.
+   *
+   * @param PhabricatorUser $viewer Who looks.
+   * @param string $user_phid User.
+   * @return map<string, PhabricatorFile> Mood key => picture file.
+   */
+  public static function loadUserImageFiles(
+    PhabricatorUser $viewer,
+    $user_phid) {
+
+    $rows = id(new self())->loadAllWhere(
+      'userPHID = %s',
+      $user_phid);
+    if (!$rows) {
+      return array();
+    }
+    $files = id(new PhabricatorFileQuery())
+      ->setViewer($viewer)
+      ->withPHIDs(mpull($rows, 'getFilePHID'))
+      ->execute();
+    $files = mpull($files, null, 'getPHID');
+    $by_mood = array();
+    foreach ($rows as $row) {
+      $file = idx($files, $row->getFilePHID());
+      if ($file) {
+        $by_mood[$row->getMood()] = $file;
+      }
+    }
+    $out = array();
+    foreach (PhabricatorUserMood::getMoods() as $mood => $spec) {
+      if (isset($by_mood[$mood])) {
+        $out[$mood] = $by_mood[$mood];
+      }
+    }
+    return $out;
+  }
+
+  /**
    * Picture URIs of the users for a mood; users without one get their
    * profile picture.
    *

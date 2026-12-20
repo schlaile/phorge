@@ -1959,6 +1959,13 @@ abstract class PhabricatorEditEngine
       $actions = phutil_json_decode($actions);
     }
 
+    // The mood picker of the comment form: empty without a choice (then a
+    // transaction may pick a mood by itself, like closing a task).
+    $mood = $request->getStr('editengine.mood');
+    if (!PhabricatorUserMood::isValidChoice($mood)) {
+      $mood = null;
+    }
+
     if ($is_preview) {
       $version_key = PhabricatorVersionedDraft::KEY_VERSION;
       $request_version = $request->getInt($version_key);
@@ -1973,6 +1980,7 @@ abstract class PhabricatorEditEngine
           ->setProperty('comment', $comment_text)
           ->setProperty('metadata', $comment_metadata)
           ->setProperty('actions', $actions)
+          ->setProperty('mood', $mood)
           ->save();
 
         $draft_engine = $this->newDraftEngine($object);
@@ -2057,6 +2065,14 @@ abstract class PhabricatorEditEngine
         ->attachComment(
           id(clone $comment_template)
             ->setContent($comment_text));
+    }
+
+    if ($mood !== null) {
+      foreach ($xactions as $xaction) {
+        $xaction->setMetadataValue(
+          PhabricatorApplicationTransaction::METADATA_MAIL_MOOD,
+          $mood);
+      }
     }
 
     $editor = $object->getApplicationTransactionEditor()

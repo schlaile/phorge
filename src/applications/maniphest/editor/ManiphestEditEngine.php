@@ -83,10 +83,23 @@ final class ManiphestEditEngine
 
     $alias_map = ManiphestTaskPriority::getTaskPriorityAliasMap();
 
+    // Closing an open task carries a mood for the new status (see
+    // ManiphestTaskStatusTransaction::getMailMood()): the comment form
+    // preselects it.
+    $status_moods = array();
     if ($object->isClosed()) {
       $default_status = ManiphestTaskStatus::getDefaultStatus();
     } else {
       $default_status = ManiphestTaskStatus::getDefaultClosedStatus();
+      foreach ($status_map as $status => $name) {
+        if (!ManiphestTaskStatus::isClosedStatus($status)) {
+          continue;
+        }
+        $mood = ManiphestTaskStatus::getStatusMood($status);
+        if ($mood !== null) {
+          $status_moods[$status] = $mood;
+        }
+      }
     }
 
     if ($object->getOwnerPHID()) {
@@ -218,7 +231,8 @@ EODOCS
         ->setValue($object->getStatus())
         ->setOptions($status_map)
         ->setCommentActionLabel(pht('Change Status'))
-        ->setCommentActionValue($default_status),
+        ->setCommentActionValue($default_status)
+        ->setCommentActionMoodMap($status_moods),
       id(new PhabricatorSelectEditField())
         ->setKey('priority')
         ->setLabel(pht('Priority'))

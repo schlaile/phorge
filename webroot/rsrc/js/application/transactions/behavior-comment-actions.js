@@ -62,6 +62,25 @@ JX.behavior('comment-actions', function(config) {
 
     var button_node = JX.DOM.find(form_node, 'button', 'submit-transactions');
     JX.DOM.setContent(button_node, button_text);
+
+    notify_actions();
+  }
+
+  /** Tell other behaviors of the form (like the mood picker) which actions
+   *  are stacked, with their values. Deferred: they may register later.
+   */
+  function notify_actions() {
+    setTimeout(function() {
+      var data = [];
+      for (var k in rows) {
+        data.push({
+          key: k,
+          value: rows[k].control.getValue(),
+          moodMap: action_map[k].moodMap || null
+        });
+      }
+      JX.DOM.invoke(form_node, 'commentActionsChanged', {actions: data});
+    }, 0);
   }
 
   function remove_action(key) {
@@ -206,6 +225,8 @@ JX.behavior('comment-actions', function(config) {
     var node = control.getNode();
 
     JX.Stratcom.addSigil(node, 'touchable');
+
+    JX.DOM.listen(node, 'change', null, notify_actions);
 
     JX.DOM.listen(node, 'gesture.swipe.end', null, function(e) {
       var data = e.getData();

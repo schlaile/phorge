@@ -10,6 +10,7 @@ abstract class PhabricatorEditEngineCommentAction extends Phobject {
   private $groupKey;
   private $conflictKey;
   private $submitButtonText;
+  private $moodMap = array();
 
   /**
    * @return string Type of the control, for example 'checkboxes', 'points',
@@ -29,6 +30,20 @@ abstract class PhabricatorEditEngineCommentAction extends Phobject {
 
   public function getKey() {
     return $this->key;
+  }
+
+  /**
+   * @param map<string, string> $mood_map Value => mood key, see
+   *   PhabricatorEditField::setCommentActionMoodMap().
+   * @return $this
+   */
+  public function setMoodMap(array $mood_map) {
+    $this->moodMap = $mood_map;
+    return $this;
+  }
+
+  public function getMoodMap() {
+    return $this->moodMap;
   }
 
   public function setGroupKey($group_key) {
