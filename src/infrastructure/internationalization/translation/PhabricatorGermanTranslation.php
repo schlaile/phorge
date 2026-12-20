@@ -2,7 +2,7 @@
 
 /**
  * Generated from phorge-patches/translation/de/work/phorge-de-work.po
- * Generated at 2026-12-16 09:47:30 UTC
+ * Generated at 2026-12-20 12:26:59 UTC
  *
  * This file is machine-generated. Edit the PO source instead.
  */
@@ -4803,6 +4803,7 @@ sudo git config --system --add safe.directory %s',
       'Choose Icon...' => 'Symbol Auswählen...',
       'Choose Import Type' => 'Import-Typ auswählen',
       'Choose Item Icon' => 'Eintragssymbol auswählen',
+      'Choose Mood' => 'Stimmung wählen',
       'Choose Object' => 'Objekt wählen',
       'Choose Panel Type' => 'Panel-Typ auswählen',
       'Choose Project Icon' => 'Projekt-Symbol wählen',
@@ -9978,6 +9979,7 @@ Nach einer Änderung dieses Werts musst Du die Dämonen neu starten. Die meisten
       'Month is out of query range' => 'Der Monat liegt außerhalb des Abfragebereichs',
       'Monthly' => 'Monatlich',
       'Moo' => 'Muh',
+      'Mood' => 'Stimmung',
       'Mood pictures saved.' => 'Stimmungsbilder gespeichert.',
       'More Applications' => 'Weitere Anwendungen',
       'More Branches…' => 'Weitere Branches…',
@@ -11771,6 +11773,7 @@ Um diese Option zu deaktivieren, setze: %s',
       'Phurls must have an alias.' => 'Phurl-URLs müssen einen Kurznamen haben.',
       'Physical Film' => 'Handfestes Celluloid',
       'Picture From %s' => 'Bild von %s',
+      'Picture for this comment in the timeline and in mail. "Automatic" follows the actions, like the status a task is closed with.' => 'Bild zu diesem Kommentar im Verlauf und in Mails. „Automatisch“ folgt den Aktionen, etwa dem Status, mit dem eine Aufgabe geschlossen wird.',
       'Pictures for moods are shown instead of the profile picture where an application asks for a mood (for example, a reviewer that is pleased with what it checked). Moods without a picture show the profile picture.' => 'Stimmungsbilder erscheinen statt des Profilbilds, wo eine Anwendung nach einer Stimmung fragt (zum Beispiel ein Prüfer, der mit dem Geprüften zufrieden ist). Stimmungen ohne Bild zeigen das Profilbild.',
       'Piece of Eight' => 'Spanischer Dollar',
       'Pin Form On Screen' => 'Formular am Bildschirm anheften',
@@ -11957,6 +11960,7 @@ Um diese Option zu deaktivieren, setze: %s',
       'Profile Menu User Guide' => 'Benutzerhandbuch für Profilmenüs',
       'Profile Page' => 'Profilseite',
       'Profile Permalink' => 'Profil-Permalink',
+      'Profile Picture' => 'Profilbild',
       'Profile every request (slow)' => 'Jede Anfrage profilieren (langsam)',
       'Profile image' => 'Profilbild',
       'Profile menu items can not be generated without an object context.' => 'Profilmenüeinträge können nicht ohne Objektkontext erzeugt werden.',
