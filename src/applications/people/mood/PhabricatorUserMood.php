@@ -21,6 +21,13 @@ final class PhabricatorUserMood extends Phobject {
   const DISCARDING = 'discarding';
 
   /**
+   * Not a mood: an explicit choice of the profile picture. Stored like a
+   * mood where someone chose one (transaction metadata "mail.mood"), so it
+   * wins over a mood an application would pick by itself.
+   */
+  const NONE = 'none';
+
+  /**
    * @return map<string, map<string, string>> key => name, description
    */
   public static function getMoods() {
@@ -74,6 +81,13 @@ final class PhabricatorUserMood extends Phobject {
 
   public static function isValidMood($key) {
     return isset(self::getMoods()[$key]);
+  }
+
+  /**
+   * @return bool True for a mood key or NONE (see there).
+   */
+  public static function isValidChoice($key) {
+    return ($key === self::NONE) || self::isValidMood($key);
   }
 
   public static function getMoodName($key) {

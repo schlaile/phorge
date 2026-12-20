@@ -2235,8 +2235,10 @@ abstract class PhabricatorEditEngine
   /**
    * A pseudo-transaction `{"type": "mood", "value": "<mood key>"}` in a
    * Conduit edit sets the mood of the author for the whole edit (a key of
-   * PhabricatorUserMood): mail then shows their picture for it. It is not
-   * an edit of its own and works with any EditEngine.
+   * PhabricatorUserMood): mail and the timeline then show their picture
+   * for it. "none" chooses the profile picture, also where a transaction
+   * would pick a mood by itself (closing a task). It is not an edit of its
+   * own and works with any EditEngine.
    *
    * @param list<map<string, wild>> $xactions Raw Conduit transactions.
    * @return pair<list<map<string, wild>>, string|null> The others, mood.
@@ -2249,14 +2251,18 @@ abstract class PhabricatorEditEngine
         continue;
       }
       $value = $xaction['value'];
-      if (!is_string($value) || !PhabricatorUserMood::isValidMood($value)) {
+      if (!is_string($value) || !PhabricatorUserMood::isValidChoice($value)) {
         throw new Exception(
           pht(
             'Transaction with key "%s" has invalid mood "%s". Valid moods '.
             'are: %s.',
             $key,
             phutil_string_cast(is_string($value) ? $value : gettype($value)),
-            implode(', ', array_keys(PhabricatorUserMood::getMoods()))));
+            implode(
+              ', ',
+              array_merge(
+                array_keys(PhabricatorUserMood::getMoods()),
+                array(PhabricatorUserMood::NONE)))));
       }
       $mood = $value;
       unset($xactions[$key]);

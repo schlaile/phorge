@@ -4043,8 +4043,8 @@ abstract class PhabricatorApplicationTransactionEditor
 
   /**
    * The transaction whose author the picture at the top of the mail shows:
-   * the first one written by a user, or rather the first one of that user
-   * with a mood.
+   * the first one written by a user, or rather the one of that user whose
+   * mood stands for the edit (see selectMoodTransaction()).
    *
    * @param list<PhabricatorApplicationTransaction> $xactions Transactions
    *   shown in the mail.
@@ -4054,6 +4054,7 @@ abstract class PhabricatorApplicationTransactionEditor
   private function getMailImageTransaction(array $xactions) {
     $user_type = PhabricatorPeopleUserPHIDType::TYPECONST;
     $first = null;
+    $same_author = array();
     foreach ($xactions as $xaction) {
       $author_phid = $xaction->getAuthorPHID();
       if (phid_get_type($author_phid) !== $user_type) {
@@ -4064,9 +4065,12 @@ abstract class PhabricatorApplicationTransactionEditor
       } else if ($author_phid !== $first->getAuthorPHID()) {
         continue;
       }
-      if ($xaction->getMailMood() !== null) {
-        return $xaction;
-      }
+      $same_author[] = $xaction;
+    }
+    $mood_xaction = PhabricatorApplicationTransaction::selectMoodTransaction(
+      $same_author);
+    if ($mood_xaction) {
+      return $mood_xaction;
     }
     return $first;
   }

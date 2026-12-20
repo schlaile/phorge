@@ -135,9 +135,8 @@ abstract class PhabricatorModularTransaction
   }
 
   final public function getMailMood() {
-    $mood = $this->getMailMoodFromMetadata();
-    if ($mood !== null) {
-      return $mood;
+    if ($this->hasMailMoodChoice()) {
+      return $this->getMailMoodFromMetadata();
     }
     return $this->getTransactionImplementation()->getMailMood();
   }

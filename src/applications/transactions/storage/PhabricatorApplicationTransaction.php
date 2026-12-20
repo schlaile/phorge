@@ -867,10 +867,12 @@ abstract class PhabricatorApplicationTransaction
   }
 
   /**
-   * A mood chosen for the whole edit (Conduit pseudo-transaction "mood"),
-   * if any: it wins over the mood of the transaction type.
+   * A mood chosen for the whole edit (Conduit pseudo-transaction "mood" or
+   * the mood picker of the comment form), if any: it wins over the mood of
+   * the transaction type.
    *
-   * @return string|null Mood key.
+   * @return string|null Mood key; null without a choice or for an explicit
+   *   choice of the profile picture (see hasMailMoodChoice()).
    */
   final protected function getMailMoodFromMetadata() {
     $mood = $this->getMetadataValue(self::METADATA_MAIL_MOOD);
@@ -878,6 +880,42 @@ abstract class PhabricatorApplicationTransaction
       return $mood;
     }
     return null;
+  }
+
+  /**
+   * The transaction whose mood stands for several transactions of one
+   * author (an edit in mail, a group in the timeline): one with a choice
+   * for the whole edit (see hasMailMoodChoice()) wins, then the first one
+   * with a mood of its own (like closing a task).
+   *
+   * @param list<PhabricatorApplicationTransaction> $xactions Transactions
+   *   of one author.
+   * @return PhabricatorApplicationTransaction|null Null if none has a
+   *   mood or a choice.
+   */
+  public static function selectMoodTransaction(array $xactions) {
+    foreach ($xactions as $xaction) {
+      if ($xaction->hasMailMoodChoice()) {
+        return $xaction;
+      }
+    }
+    foreach ($xactions as $xaction) {
+      if ($xaction->getMailMood() !== null) {
+        return $xaction;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Whether the author chose a mood for the whole edit, the profile
+   * picture (PhabricatorUserMood::NONE) included.
+   *
+   * @return bool
+   */
+  final public function hasMailMoodChoice() {
+    $mood = $this->getMetadataValue(self::METADATA_MAIL_MOOD);
+    return is_string($mood) && PhabricatorUserMood::isValidChoice($mood);
   }
 
   public function getTitleForHTMLMail() {

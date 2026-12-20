@@ -172,6 +172,7 @@ class PhabricatorApplicationTransactionView extends AphrontView {
     }
 
     $events = array();
+    $mood_events = array();
     $hide_by_default = ($show_group !== null);
     $set_next_page_id = false;
 
@@ -200,9 +201,69 @@ class PhabricatorApplicationTransactionView extends AphrontView {
       }
       $events[] = $group_event;
 
+      $mood_xaction = PhabricatorApplicationTransaction::selectMoodTransaction(
+        $group);
+      if ($mood_xaction) {
+        $mood_events[] = array($group_event, $mood_xaction);
+      }
     }
 
+    $this->applyMoodImages($mood_events);
+
     return $events;
+  }
+
+  /**
+   * Show the author's picture for the mood of a group (see
+   * PhabricatorApplicationTransaction::getMailMood()), as mail does.
+   *
+   * @param list<pair<PHUITimelineEventView,
+   *   PhabricatorApplicationTransaction>> $mood_events Group events and
+   *   the transaction whose mood stands for the group.
+   * @return void
+   */
+  private function applyMoodImages(array $mood_events) {
+    $user_type = PhabricatorPeopleUserPHIDType::TYPECONST;
+
+    $phids_by_mood = array();
+    foreach ($mood_events as $key => $spec) {
+      list($event, $xaction) = $spec;
+      $mood = $xaction->getMailMood();
+      $author_phid = $xaction->getAuthorPHID();
+      if ($mood === null || phid_get_type($author_phid) !== $user_type) {
+        unset($mood_events[$key]);
+        continue;
+      }
+      $phids_by_mood[$mood][$author_phid] = $author_phid;
+    }
+    if (!$mood_events) {
+      return;
+    }
+
+    $viewer = $this->getViewer();
+    $files_by_mood = array();
+    foreach ($phids_by_mood as $mood => $phids) {
+      $files_by_mood[$mood] = PhabricatorUserMoodImage::loadImageFiles(
+        $viewer,
+        array_values($phids),
+        $mood);
+    }
+
+    foreach ($mood_events as $spec) {
+      list($event, $xaction) = $spec;
+      $mood = $xaction->getMailMood();
+      $file = idx($files_by_mood[$mood], $xaction->getAuthorPHID());
+      if (!$file) {
+        continue;
+      }
+      $handle = $xaction->getHandle($xaction->getAuthorPHID());
+      $event->setUserImage(
+        $file->getBestURI(),
+        pht(
+          '%s: %s',
+          $handle->getFullName(),
+          PhabricatorUserMood::getMoodName($mood)));
+    }
   }
 
   public function render() {

@@ -5,6 +5,8 @@ final class PHUITimelineEventView extends AphrontView {
   const DELIMITER = " \xC2\xB7 ";
 
   private $userHandle;
+  private $userImageURI;
+  private $userImageTitle;
   private $title;
   private $icon;
   private $color;
@@ -152,6 +154,20 @@ final class PHUITimelineEventView extends AphrontView {
 
   public function setUserHandle(PhabricatorObjectHandle $handle) {
     $this->userHandle = $handle;
+    return $this;
+  }
+
+  /**
+   * A picture of the author other than the one of their handle, like the
+   * picture for a mood (see PhabricatorUserMood).
+   *
+   * @param string|null $uri Picture URI, or null for the handle's picture.
+   * @param string|null $title Tooltip of the picture, like the mood name.
+   * @return $this
+   */
+  public function setUserImage($uri, $title = null) {
+    $this->userImageURI = $uri;
+    $this->userImageTitle = $title;
     return $this;
   }
 
@@ -418,7 +434,10 @@ final class PHUITimelineEventView extends AphrontView {
       }
     }
 
-    $image_uri = $this->userHandle->getImageURI();
+    $image_uri = $this->userImageURI;
+    if ($image_uri === null) {
+      $image_uri = $this->userHandle->getImageURI();
+    }
 
     $wedge = phutil_tag(
       'div',
@@ -436,6 +455,7 @@ final class PHUITimelineEventView extends AphrontView {
         array(
           'style' => 'background-image: url('.$image_uri.')',
           'class' => 'phui-timeline-image',
+          'title' => $this->userImageTitle,
           'aural' => false,
         ),
         '');
