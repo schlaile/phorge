@@ -358,7 +358,18 @@ final class PhabricatorObjectHandle
   /**
    * @return PhutilSafeHTML
    */
-  public function renderHovercardLink($name = null, $context_phid = null) {
+  /**
+   * @param string|null $name Link text, or null for the handle's name.
+   * @param string|null $context_phid Object the card is shown for.
+   * @param string|null $mood For a user, the mood whose picture the card
+   *   shows (see PhabricatorUserMood), or null for the profile picture.
+   * @return PhutilSafeHTML
+   */
+  public function renderHovercardLink(
+    $name = null,
+    $context_phid = null,
+    $mood = null) {
+
     Javelin::initBehavior('phui-hovercards');
 
     $hovercard_spec = array(
@@ -367,6 +378,10 @@ final class PhabricatorObjectHandle
 
     if ($context_phid) {
       $hovercard_spec['contextPHID'] = $context_phid;
+    }
+
+    if ($mood !== null) {
+      $hovercard_spec['mood'] = $mood;
     }
 
     $attributes = array(

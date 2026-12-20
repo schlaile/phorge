@@ -182,6 +182,15 @@ class PhabricatorApplicationTransactionView extends AphrontView {
         $set_next_page_id = true;
       }
 
+      // The mood of the group: its picture beside the group and on the
+      // author's hovercards in it.
+      $mood_xaction = PhabricatorApplicationTransaction::selectMoodTransaction(
+        $group);
+      $group_mood = $mood_xaction ? $mood_xaction->getMailMood() : null;
+      foreach ($group as $xaction) {
+        $xaction->setDisplayMood($group_mood);
+      }
+
       $group_event = null;
       foreach ($group as $xaction) {
         $event = $this->renderEvent($xaction, $group);
@@ -201,8 +210,6 @@ class PhabricatorApplicationTransactionView extends AphrontView {
       }
       $events[] = $group_event;
 
-      $mood_xaction = PhabricatorApplicationTransaction::selectMoodTransaction(
-        $group);
       if ($mood_xaction) {
         $mood_events[] = array($group_event, $mood_xaction);
       }

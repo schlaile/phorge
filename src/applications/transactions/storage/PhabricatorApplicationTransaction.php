@@ -33,6 +33,7 @@ abstract class PhabricatorApplicationTransaction
   private $handles;
   private $renderingTarget = self::TARGET_HTML;
   private $transactionGroup = array();
+  private $displayMood;
   private $viewer = self::ATTACHABLE;
   private $object = self::ATTACHABLE;
   private $oldValueHasBeenSet = false;
@@ -425,8 +426,30 @@ abstract class PhabricatorApplicationTransaction
     return $this->handles;
   }
 
+  /**
+   * The mood shown for the author where this transaction is displayed (the
+   * mood of its timeline group): the author's hovercard shows its picture.
+   *
+   * @param string|null $mood Mood key (PhabricatorUserMood), or null.
+   * @return $this
+   */
+  public function setDisplayMood($mood) {
+    $this->displayMood = $mood;
+    return $this;
+  }
+
+  public function getDisplayMood() {
+    return $this->displayMood;
+  }
+
   public function renderHandleLink($phid) {
     if ($this->renderingTarget == self::TARGET_HTML) {
+      if ($this->displayMood !== null && $phid === $this->getAuthorPHID()) {
+        return $this->getHandle($phid)->renderHovercardLink(
+          null,
+          null,
+          $this->displayMood);
+      }
       return $this->getHandle($phid)->renderHovercardLink();
     } else {
       return $this->getHandle($phid)->getLinkName();
